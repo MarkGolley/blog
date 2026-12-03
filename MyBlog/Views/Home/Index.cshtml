@@ -12,161 +12,64 @@
     var aislePilotLocalEnabled = ViewData["AislePilotLocalEnabled"] as bool? ?? true;
 }
 
+@section Head {
+    <link rel="stylesheet" href="~/css/home-editorial.css" asp-append-version="true" />
+}
+
 <section id="hero" class="home-hero">
     <div class="home-hero-grid">
         <div class="hero-copy">
-            <p class="hero-kicker">Mark Golley · C#/.NET Engineer · Burley in Wharfedale, UK</p>
+            <p class="hero-kicker">Mark Golley &middot; C#/.NET Engineer &middot; Burley in Wharfedale, UK</p>
             <h1 class="hero-title">Reliable software, explained through real delivery.</h1>
             <p class="hero-lead">
                 I build ASP.NET Core and Python products, then write about the architecture, testing, and tradeoffs behind them.
             </p>
             <div class="hero-actions">
                 <a class="btn btn-primary" asp-controller="Projects" asp-action="Index">View selected work</a>
-                <a class="btn btn-secondary" asp-controller="Blog" asp-action="Index">Read featured writing</a>
-                <a class="btn btn-secondary" asp-controller="Contact" asp-action="Index">Get in touch</a>
-            </div>
-            <div class="hero-actions hero-actions-secondary">
-                @if (!string.IsNullOrWhiteSpace(aislePilotPublicUrl))
-                {
-                    <a class="btn btn-secondary" href="@aislePilotPublicUrl" data-profile-link="aislepilot">Try AislePilot</a>
-                }
-                else if (aislePilotLocalEnabled)
-                {
-                    <a class="btn btn-secondary" asp-controller="AislePilot" asp-action="Index" asp-route-returnUrl="/" data-profile-link="aislepilot">Try AislePilot</a>
-                }
-                @if (!string.IsNullOrWhiteSpace(resumeUrl))
-                {
-                    <a class="btn btn-secondary" href="@resumeUrl" target="_blank" rel="noreferrer" data-profile-link="resume">Resume</a>
-                }
-                @if (!string.IsNullOrWhiteSpace(gitHubUrl))
-                {
-                    <a class="btn btn-secondary" href="@gitHubUrl" target="_blank" rel="noreferrer" data-profile-link="github">GitHub</a>
-                }
-                @if (!string.IsNullOrWhiteSpace(linkedInUrl))
-                {
-                    <a class="btn btn-secondary" href="@linkedInUrl" target="_blank" rel="noreferrer" data-profile-link="linkedin">LinkedIn</a>
-                }
-            </div>
-            <div class="hero-metrics">
-                <article class="metric-card">
-                    <p class="metric-value">@Model.PublishedPostCount</p>
-                    <p class="metric-label">Published articles and technical write-ups</p>
-                </article>
-                <article class="metric-card">
-                    <p class="metric-value">ASP.NET Core + Python</p>
-                    <p class="metric-label">Primary stack for delivery, automation, and product work</p>
-                </article>
-                <article class="metric-card">
-                    <p class="metric-value">Tests + Guardrails</p>
-                    <p class="metric-label">Moderation, subscriptions, and release checks built into the workflow</p>
-                </article>
+                <a class="btn btn-secondary" href="#featured-writing-title">Read featured writing</a>
             </div>
         </div>
-        <aside class="hero-portrait" aria-label="Profile highlights">
-            <div class="hero-portrait-frame">
-                <picture>
-                    <source
-                        type="image/jpeg"
-                        srcset="/images/me-480.jpg 480w, /images/me-768.jpg 768w, /images/me.jpg 993w"
-                        sizes="(max-width: 760px) calc(100vw - 2.2rem), 340px" />
-                    <img src="~/images/me-480.jpg" alt="Portrait of Mark" width="993" height="1000" loading="lazy" decoding="async" />
-                </picture>
-            </div>
-            <section class="hero-spotlight" aria-label="Delivery highlights" data-focus-carousel>
-                <div class="hero-spotlight-head">
-                    <div>
-                        <p class="spotlight-eyebrow">Delivery highlights</p>
-                        <p class="spotlight-title" data-focus-label>Current emphasis</p>
-                    </div>
-                    <div class="hero-spotlight-controls" aria-label="Focus navigation">
-                        <button type="button" class="hero-spotlight-nav" data-focus-prev aria-label="Show previous highlight">&#8249;</button>
-                        <button type="button" class="hero-spotlight-nav" data-focus-next aria-label="Show next highlight">&#8250;</button>
-                    </div>
-                </div>
-
-                <div class="hero-focus-card" data-focus-panel>
-                    <p class="hero-focus-period" data-focus-period>Now</p>
-                    <p class="hero-focus-heading" data-focus-heading>Clear portfolio proof and stronger case studies.</p>
-                    <p class="hero-focus-copy" data-focus-copy>
-                        The current emphasis is turning this site into stronger proof of delivery: clearer project framing,
-                        clearer paths through the work, and sharper evidence of how I build.
-                    </p>
-                </div>
-
-                <div class="hero-focus-progress" role="group" aria-label="Focus timeline">
-                    <button type="button" class="hero-focus-dot is-active" data-focus-dot="0" aria-label="Show current emphasis" aria-pressed="true"></button>
-                    <button type="button" class="hero-focus-dot" data-focus-dot="1" aria-label="Show applied AI highlight" aria-pressed="false"></button>
-                    <button type="button" class="hero-focus-dot" data-focus-dot="2" aria-label="Show cloud and deployment highlight" aria-pressed="false"></button>
-                    <button type="button" class="hero-focus-dot" data-focus-dot="3" aria-label="Show testing highlight" aria-pressed="false"></button>
-                </div>
-
-                <script type="application/json" data-focus-items>
-                    [
-                      {
-                        "label": "Current emphasis",
-                        "period": "Now",
-                        "heading": "Clear portfolio proof and stronger case studies.",
-                        "copy": "The current emphasis is turning this site into stronger proof of delivery: clearer project framing, clearer paths through the work, and sharper evidence of how I build."
-                      },
-                      {
-                        "label": "Recent highlight",
-                        "period": "Applied AI with guardrails",
-                        "heading": "Turning AI features into deterministic product behavior.",
-                        "copy": "The moderation workflow focused on safe defaults, reasoned fallback behavior, and test coverage rather than shipping AI as a black box."
-                      },
-                      {
-                        "label": "Recent highlight",
-                        "period": "Cloud and deployment",
-                        "heading": "Getting software live reliably, not just working locally.",
-                        "copy": "Release scripts, health checks, and deployment cleanup became a real focus so shipping felt repeatable instead of fragile."
-                      },
-                      {
-                        "label": "Recent highlight",
-                        "period": "Testing and quality",
-                        "heading": "Using tests to make iteration safer.",
-                        "copy": "Integration coverage, moderation checks, and anti-forgery handling all came from the same goal: move quickly without guessing whether changes are safe."
-                      }
-                    ]
-                </script>
-            </section>
-        </aside>
+        <picture class="hero-portrait-frame">
+            <source
+                type="image/jpeg"
+                srcset="/images/me-480.jpg 480w, /images/me-768.jpg 768w, /images/me.jpg 993w"
+                sizes="(max-width: 680px) 80px, 300px" />
+            <img src="~/images/me-480.jpg" alt="Portrait of Mark" width="993" height="1000" decoding="async" />
+        </picture>
     </div>
 </section>
 <section aria-labelledby="featured-writing-title" class="showcase-section featured-writing-section">
     <div class="section-heading-row">
-        <div>
-            <p class="hero-kicker">From the blog</p>
-            <h2 id="featured-writing-title">Featured writing</h2>
-        </div>
-        <a class="section-heading-link" asp-controller="Blog" asp-action="Index">Browse all articles</a>
+        <h2 id="featured-writing-title" tabindex="-1">Featured writing</h2>
+        <a class="section-heading-link" asp-controller="Blog" asp-action="Index">Browse all @Model.PublishedPostCount articles</a>
     </div>
-    <p class="section-intro">Practical notes on testing, reliability, applied AI, and the decisions behind shipped software.</p>
 
     @if (Model.FeaturedPosts.Any())
     {
-        <div class="focus-grid featured-writing-grid">
-            @foreach (var post in Model.FeaturedPosts)
+        <div class="featured-writing-grid">
+            @for (var index = 0; index < Model.FeaturedPosts.Count; index++)
             {
-                <a class="focus-card" asp-controller="Blog" asp-action="Post" asp-route-slug="@post.Id">
-                    <p class="focus-title">@post.Title</p>
-                    <div class="post-meta">
-                        @post.DatePosted.ToString("dd MMMM yyyy")
-                        <span class="meta-dot">•</span>
-                        @post.ReadingTimeMinutes min read
+                var post = Model.FeaturedPosts[index];
+                var isLead = index == 0;
+                <a class="home-story" asp-controller="Blog" asp-action="Post" asp-route-slug="@post.Id">
+                    @if (!string.IsNullOrWhiteSpace(post.CoverImageUrl))
+                    {
+                        var coverSources = post.CoverImageUrl == "/images/blog/agent-learning-log.webp"
+                            ? "/images/blog/agent-learning-log-720.webp 719w, /images/blog/agent-learning-log.webp 1279w"
+                            : null;
+                        <img class="home-story-cover" src="@post.CoverImageUrl" srcset="@coverSources"
+                             sizes="@(coverSources is null ? null : "(max-width: 680px) calc(100vw - 2rem), 550px")"
+                             alt="" width="640" height="360" loading="@(isLead ? "eager" : "lazy")"
+                             fetchpriority="@(isLead ? "high" : null)" decoding="async" />
+                    }
+                    <div class="home-story-copy">
+                        <div class="post-meta">@post.DatePosted.ToString("dd MMM yyyy") &middot; @post.ReadingTimeMinutes min read</div>
+                        <h3>@post.Title</h3>
+                        @if (!string.IsNullOrWhiteSpace(post.Summary))
+                        {
+                            <p class="featured-writing-summary">@post.Summary</p>
+                        }
                     </div>
-                    @if (!string.IsNullOrWhiteSpace(post.Summary))
-                    {
-                        <p class="featured-writing-summary">@post.Summary</p>
-                    }
-                    @if (post.Tags.Any())
-                    {
-                        <div class="tag-list">
-                            @foreach (var tag in post.Tags.Take(3))
-                            {
-                                <span class="tag-chip">@tag</span>
-                            }
-                        </div>
-                    }
                 </a>
             }
         </div>
@@ -177,7 +80,30 @@
     }
 </section>
 
-<section aria-labelledby="quick-bits-title" class="showcase-section" data-reveal>
+<section aria-labelledby="aislepilot-spotlight-title" class="showcase-section home-project-spotlight">
+    <div>
+        <p class="hero-kicker">Project spotlight</p>
+        <h2 id="aislepilot-spotlight-title">AislePilot</h2>
+        <p class="section-intro">A weekly meal planner that turns household preferences into a meal plan and shopping list.</p>
+        <div class="home-project-links">
+            <a class="section-heading-link" asp-controller="Blog" asp-action="Post"
+               asp-route-slug="building_aislepilot_the_challenges_behind_the_prototype">Read the build story</a>
+            @if (!string.IsNullOrWhiteSpace(aislePilotPublicUrl))
+            {
+                <a class="section-heading-link" href="@aislePilotPublicUrl" data-profile-link="aislepilot">Try AislePilot</a>
+            }
+            else if (aislePilotLocalEnabled)
+            {
+                <a class="section-heading-link" asp-controller="AislePilot" asp-action="Index" asp-route-returnUrl="/" data-profile-link="aislepilot">Try AislePilot</a>
+            }
+        </div>
+    </div>
+    <img class="home-project-image" src="~/images/portfolio/aislepilot-home.png"
+         alt="AislePilot planner setup with household preferences and meal planning rules"
+         width="1440" height="2200" loading="lazy" decoding="async" />
+</section>
+
+<section aria-labelledby="quick-bits-title" class="showcase-section home-working-notes" data-reveal>
     <h2 id="quick-bits-title">How I work</h2>
     <div class="credentials-grid">
         <div class="credential-card">
@@ -198,25 +124,27 @@
     </div>
 </section>
 
-<section aria-labelledby="focus-areas-title" class="showcase-section" data-reveal>
-    <h2 id="focus-areas-title">Where to start</h2>
-    <p class="section-intro">If you are reviewing the site quickly, these are the best entry points.</p>
-    <div class="focus-grid">
-        <a class="focus-card" asp-controller="Projects" asp-action="Index">
-            <p class="focus-title">Selected work</p>
-            <p>Project summaries with delivery scope, proof points, and what each build demonstrates.</p>
-        </a>
-        <a class="focus-card" asp-controller="Blog" asp-action="Index">
-            <p class="focus-title">Articles</p>
-            <p>Technical writing on ASP.NET Core, testing, cloud delivery, and engineering tradeoffs.</p>
-        </a>
-        <a class="focus-card" asp-controller="About" asp-action="Index">
-            <p class="focus-title">About me</p>
-            <p>The quick version of how I work, what I use day to day, and what I care about in software delivery.</p>
-        </a>
-        <a class="focus-card" asp-controller="Contact" asp-action="Index">
-            <p class="focus-title">Get in touch</p>
-            <p>Email, LinkedIn, and GitHub links for roles, collaborations, or technical conversations.</p>
-        </a>
+<section aria-labelledby="focus-areas-title" class="showcase-section home-contact">
+    <h2 id="focus-areas-title">Get in touch</h2>
+    <div class="home-project-links">
+        <a class="section-heading-link" asp-controller="About" asp-action="Index">About me</a>
+        <a class="section-heading-link" asp-controller="Contact" asp-action="Index">Contact Mark</a>
     </div>
+    @if (!string.IsNullOrWhiteSpace(resumeUrl) || !string.IsNullOrWhiteSpace(gitHubUrl) || !string.IsNullOrWhiteSpace(linkedInUrl))
+    {
+        <div class="home-profile-links">
+            @if (!string.IsNullOrWhiteSpace(resumeUrl))
+            {
+                <a href="@resumeUrl" target="_blank" rel="noreferrer" data-profile-link="resume">Resume</a>
+            }
+            @if (!string.IsNullOrWhiteSpace(gitHubUrl))
+            {
+                <a href="@gitHubUrl" target="_blank" rel="noreferrer" data-profile-link="github">GitHub</a>
+            }
+            @if (!string.IsNullOrWhiteSpace(linkedInUrl))
+            {
+                <a href="@linkedInUrl" target="_blank" rel="noreferrer" data-profile-link="linkedin">LinkedIn</a>
+            }
+        </div>
+    }
 </section>

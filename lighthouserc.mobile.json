@@ -1,8 +1,9 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "dotnet run --project MyBlog/MyBlog.csproj --no-launch-profile --urls http://127.0.0.1:5087",
+      "startServerCommand": "dotnet run --project MyBlog/MyBlog.csproj --configuration Release -p:UseAppHost=false --no-launch-profile --urls http://127.0.0.1:5087",
       "startServerReadyPattern": "Now listening on",
+      "startServerReadyTimeout": 60000,
       "url": [
         "http://127.0.0.1:5087/",
         "http://127.0.0.1:5087/blog",
@@ -12,7 +13,6 @@
       "numberOfRuns": 3,
       "settings": {
         "preset": "perf",
-        "port": 9222,
         "formFactor": "mobile",
         "screenEmulation": { "mobile": true, "width": 375, "height": 812, "deviceScaleFactor": 2, "disabled": false },
         "throttlingMethod": "simulate",

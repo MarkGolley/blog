@@ -37,6 +37,29 @@ public sealed class DeploymentScriptConfigurationTests
     }
 
     [Fact]
+    public void RunChecksScript_SeparatesAutomatedTestsFromBrowserChecks()
+    {
+        var script = File.ReadAllText(Path.Combine(RepoRoot, "run_checks.ps1"));
+
+        Assert.Contains("$testFilter = \"Category!=E2E\"", script);
+        Assert.Contains("$testFilter += \"&FullyQualifiedName!~AIModerationServiceLiveTests\"", script);
+        Assert.Contains("dotnet test $testProject --configuration $Configuration --filter $testFilter", script);
+        Assert.Contains("$e2eFilter = \"Category=E2E\"", script);
+        Assert.Contains("$e2eFilter = \"Category=E2ESmoke\"", script);
+        Assert.Contains("dotnet test $testProject --configuration $Configuration --filter $e2eFilter", script);
+    }
+
+    [Fact]
+    public void RunChecksScript_UsesReleaseForPreDeployAndMatchesPlaywrightOutput()
+    {
+        var script = File.ReadAllText(Path.Combine(RepoRoot, "run_checks.ps1"));
+
+        Assert.Contains("$Configuration = if ($Mode -eq \"PreDeploy\") { \"Release\" } else { \"Debug\" }", script);
+        Assert.Contains("dotnet build $testProject --configuration $Configuration", script);
+        Assert.Contains(@"MyBlog.Tests\bin\${Configuration}\net10.0\playwright.ps1", script);
+    }
+
+    [Fact]
     public void AislePilotAssetBudgetCheck_NormalizesWindowsLineEndings()
     {
         var temporaryRoot = Path.Combine(Path.GetTempPath(), $"aisle-pilot-budget-{Guid.NewGuid():N}");

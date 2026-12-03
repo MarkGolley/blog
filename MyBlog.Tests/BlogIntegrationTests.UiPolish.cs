@@ -20,7 +20,7 @@ public partial class BlogIntegrationTests
         Assert.Contains("event.key !== \"Escape\"", script, StringComparison.Ordinal);
         Assert.Contains("navToggle.focus();", script, StringComparison.Ordinal);
         Assert.Contains("html.js .nav-links", css, StringComparison.Ordinal);
-        Assert.Contains("width: 2.75rem;", css, StringComparison.Ordinal);
+        Assert.Matches(@"\.nav-toggle\s*\{\s*display:\s*inline-flex;\s*width:\s*34px;\s*height:\s*34px;", css);
     }
 
     [Fact]
@@ -53,6 +53,23 @@ public partial class BlogIntegrationTests
         Assert.Contains("Reliable software, explained through real delivery.", html, StringComparison.Ordinal);
         Assert.Contains("/images/me-480.jpg 480w", html, StringComparison.Ordinal);
         Assert.Contains("/images/me-768.jpg 768w", html, StringComparison.Ordinal);
+        Assert.Matches(@"(?s)<img class=""home-story-cover""[^>]+agent-learning-log-720\.webp 719w[^>]+loading=""eager""[^>]+fetchpriority=""high""", html);
+    }
+
+    [Theory]
+    [InlineData("I use explicit rules and a learning log to ship with AI agents while checking what I can still explain and do myself.")]
+    [InlineData("How approval prompts, policy checks, and audit logs work together to control what AI agents can do.")]
+    [InlineData("See how Orleans uses virtual actors to handle concurrent updates to shared state, with an interactive demo and a C# example.")]
+    public async Task FeaturedWriting_ShowsCompleteEditorialSummariesOnHomeAndArchive(string summary)
+    {
+        using var client = _factory.CreateClient();
+        var encodedSummary = WebUtility.HtmlEncode(summary);
+
+        var home = await client.GetStringAsync("/");
+        var archive = await client.GetStringAsync("/blog");
+
+        Assert.Contains($">{encodedSummary}</p>", home, StringComparison.Ordinal);
+        Assert.Contains($">{encodedSummary}</p>", archive, StringComparison.Ordinal);
     }
 
     [Fact]

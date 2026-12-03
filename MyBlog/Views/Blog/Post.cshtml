@@ -23,11 +23,27 @@
         : Model.Post.Summary;
     ViewData["CanonicalPath"] = $"/blog/{Uri.EscapeDataString(Model.Post.Id)}";
     ViewData["OgType"] = "article";
+    var isOrleans = Model.Post.Id.Equals("orleans_the_mystery_revealed", StringComparison.OrdinalIgnoreCase);
 }
 
-<article class="post-article" aria-labelledby="post-title" data-reveal>
+@section Head {
+    @if (isOrleans)
+    {
+        <link rel="stylesheet" href="~/css/orleans-editorial.css" asp-append-version="true" />
+    }
+}
+
+<article class="@(isOrleans ? "post-article orleans-feature" : "post-article")" aria-labelledby="post-title" data-reveal>
     <header class="post-header">
+    @if (isOrleans)
+    {
+        <a class="orleans-back" asp-controller="Blog" asp-action="Index">&larr; Articles</a>
+    }
     <h1 id="post-title">@Model.Post.Title</h1>
+    @if (isOrleans)
+    {
+        <p class="orleans-deck">@Model.Post.Summary</p>
+    }
     <div class="post-meta">
         @Model.Post.DatePosted.ToString("dd MMMM yyyy")
         <span class="meta-dot">•</span>
@@ -49,9 +65,17 @@
         </figure>
     }
     </header>
-    <div class="post-content">
-        @Html.Raw(Model.Post.Content)
-    </div>
+    @if (isOrleans)
+    {
+        <div class="orleans-reading">
+            <partial name="_OrleansContents" />
+            <div class="post-content">@Html.Raw(Model.Post.Content)</div>
+        </div>
+    }
+    else
+    {
+        <div class="post-content">@Html.Raw(Model.Post.Content)</div>
+    }
     <form id="post-like-bottom" asp-controller="Blog" asp-action="TogglePostLike" method="post" class="like-form post-like-form post-like-form-bottom">
         <input type="hidden" name="postId" value="@Model.Post.Id" />
         <input type="hidden" name="returnSlug" value="@Model.Post.Id" />

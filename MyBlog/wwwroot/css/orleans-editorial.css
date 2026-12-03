@@ -1,0 +1,110 @@
+.post-article.orleans-feature {
+    padding: 0 0 1.5rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.orleans-feature .post-header {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 0.8rem clamp(1.5rem, 4vw, 3rem);
+    align-content: center;
+    overflow: hidden;
+    width: 100%;
+    padding: clamp(1.25rem, 4vw, 3.5rem);
+    border-radius: clamp(1.2rem, 3vw, 2.2rem);
+    background: #123f44;
+    color: #fff6db;
+}
+
+.orleans-feature .post-header::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 30%;
+    background: repeating-radial-gradient(circle at 85% 110%, transparent 0 28px, #67aaa633 29px 31px, transparent 32px 48px);
+    mask-image: linear-gradient(to right, transparent, black 35%);
+    pointer-events: none;
+}
+
+.orleans-feature .post-header > * { grid-column: 1; margin: 0; }
+.orleans-feature .post-header h1 {
+    font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+    line-height: 1.02;
+    color: #fff6db;
+    text-wrap: balance;
+}
+
+.orleans-feature .orleans-back {
+    justify-self: start;
+    color: #ffd08c;
+    font-weight: 700;
+    border: 0;
+}
+
+.orleans-back:hover { text-decoration: underline; }
+.orleans-feature .orleans-deck { color: #e1f0e7; max-width: 48ch; line-height: 1.55; }
+.orleans-feature .post-header .post-meta { color: #ffd08c; }
+.orleans-feature .post-header .tag-chip { background: #123f44; color: #fff6db; border-color: #82a6a1; }
+.orleans-feature .post-header a:focus-visible { outline: 2px solid #ffd08c; outline-offset: 3px; }
+
+.orleans-feature .post-hero-media {
+    grid-area: 1 / 2 / span 5;
+    align-self: center;
+    padding: clamp(4px, 0.6vw, 8px);
+    background: #fff6db;
+    box-shadow: 7px 7px 0 #d79c4b;
+    transform: rotate(2deg);
+}
+
+.orleans-feature .post-hero-media img { border: 0; border-radius: 0; }
+
+.orleans-reading {
+    display: grid;
+    grid-template-columns: minmax(10rem, 14rem) minmax(0, 72ch);
+    align-items: start;
+    justify-content: center;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding: clamp(1.25rem, 4vw, 3rem) clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.orleans-reading .post-content { width: 100%; min-width: 0; margin: 0; }
+.orleans-reading .post-content > h2:first-of-type { margin-top: 0; }
+.orleans-reading .post-content > h2 { text-wrap: balance; line-height: 1.12; }
+.orleans-reading .post-content > h2[id] { padding-top: 0.65rem; border-top: 2px solid var(--brand); }
+
+.orleans-index {
+    position: sticky;
+    top: var(--blog-anchor-scroll-margin-top, 7rem);
+    border-top: 2px solid var(--brand);
+    padding-top: 0.65rem;
+}
+
+.orleans-index summary { cursor: pointer; font-weight: 700; }
+.orleans-index ul { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+.orleans-index a { display: block; width: fit-content; padding: 0.4rem 0; border: 0; }
+.orleans-index a:hover { text-decoration: underline; }
+.orleans-index :focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 2px; }
+
+.orleans-reading .post-content .orleans-key-idea {
+    padding: clamp(1rem, 3vw, 1.75rem);
+    margin-block: 1.5rem;
+    border-left: 4px solid var(--brand);
+    background: color-mix(in srgb, var(--brand) 8%, var(--panel));
+    font: 600 clamp(1.15rem, 2vw, 1.45rem)/1.45 "Fraunces", Georgia, serif;
+    color: var(--ink);
+}
+
+@media (max-width: 850px) {
+    .orleans-reading { display: block; max-width: 74ch; margin-inline: auto; }
+    .orleans-index { position: static; margin-bottom: 1.3rem; }
+    .orleans-index summary { padding-block: 0.5rem; }
+}
+
+@media (max-width: 680px) {
+    .orleans-feature .post-header { grid-template-columns: minmax(0, 1fr); }
+    .orleans-feature .post-hero-media { grid-area: auto; margin: 0.5rem 0.25rem; transform: rotate(1deg); }
+}

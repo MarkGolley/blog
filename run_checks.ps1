@@ -2,6 +2,8 @@
 param(
     [ValidateSet("Tests", "E2E", "Lighthouse", "PreDeploy", "ModerationEval")]
     [string]$Mode = "PreDeploy",
+    [ValidateSet("Debug", "Release")]
+    [string]$Configuration,
     [switch]$SkipBrowserInstall,
     [switch]$FullPreDeployE2E,
     [string]$ModerationDataset = "docs/ai-moderation-v2/datasets/smoke-v1.json",
@@ -9,6 +11,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+if (-not $Configuration) {
+    $Configuration = if ($Mode -eq "PreDeploy") { "Release" } else { "Debug" }
+}
 
 function Invoke-Step {
     param(
@@ -69,27 +75,29 @@ try {
             powershell -NoProfile -ExecutionPolicy Bypass -File ".\Deployment\tests\app-version-probe.tests.ps1"
         }
 
-        $testArgs = @("test", $testProject)
+        $testFilter = "Category!=E2E"
         if (-not $hasOpenAiKey) {
             Write-Host "OPENAI_API_KEY is not set. Skipping live moderation test (AIModerationServiceLiveTests)."
-            $testArgs += @("--filter", "FullyQualifiedName!~AIModerationServiceLiveTests")
+            $testFilter += "&FullyQualifiedName!~AIModerationServiceLiveTests"
         } else {
             Write-Host "OPENAI_API_KEY detected. Live moderation test is enabled."
         }
 
-        Invoke-Step -Name "Running automated tests" -Action { dotnet @testArgs }
+        Invoke-Step -Name "Running automated tests ($Configuration)" -Action {
+            dotnet test $testProject --configuration $Configuration --filter $testFilter
+        }
     }
 
     if ($Mode -eq "E2E" -or $Mode -eq "PreDeploy") {
         Stop-LocalMyBlogHosts
 
         Invoke-Step -Name "Building test project for Playwright tooling" -Action {
-            dotnet build $testProject
+            dotnet build $testProject --configuration $Configuration
         }
 
         if (-not $SkipBrowserInstall) {
             Invoke-Step -Name "Installing Playwright Chromium browser" -Action {
-                powershell -NoProfile -ExecutionPolicy Bypass -File ".\MyBlog.Tests\bin\Debug\net10.0\playwright.ps1" install chromium
+                powershell -NoProfile -ExecutionPolicy Bypass -File ".\MyBlog.Tests\bin\${Configuration}\net10.0\playwright.ps1" install chromium
             }
         } else {
             Write-Host "Skipping Playwright browser install because -SkipBrowserInstall was provided."
@@ -103,7 +111,7 @@ try {
                 Write-Host "Running Playwright smoke subset for pre-deploy checks. Use -FullPreDeployE2E for the full E2E suite."
             }
 
-            dotnet test $testProject --filter $e2eFilter
+            dotnet test $testProject --configuration $Configuration --filter $e2eFilter
         }
     }
 

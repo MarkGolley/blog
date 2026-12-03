@@ -861,7 +861,9 @@ public partial class BlogIntegrationTests : IClassFixture<TestWebApplicationFact
         Assert.Contains("View selected work", html, StringComparison.Ordinal);
         Assert.Contains("Read featured writing", html, StringComparison.Ordinal);
         Assert.Contains("Featured writing", html, StringComparison.Ordinal);
-        Assert.Contains("Clear portfolio proof and stronger case studies.", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"#featured-writing-title\"", html, StringComparison.Ordinal);
+        Assert.Contains("Read the build story", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-focus-carousel", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Recruiter-ready", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("tighter recruiter paths", html, StringComparison.OrdinalIgnoreCase);
     }

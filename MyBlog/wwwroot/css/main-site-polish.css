@@ -23,8 +23,7 @@ body.main-site.route-contact main > section {
 }
 
 body.main-site .credential-card,
-body.main-site .focus-card,
-body.main-site .hero-spotlight {
+body.main-site .focus-card {
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background: var(--main-site-surface);
@@ -37,8 +36,6 @@ body.main-site .focus-card:hover {
     box-shadow: none;
 }
 
-body.main-site .metric-card,
-body.main-site .hero-focus-card,
 body.main-site .contact-info {
     border: 0;
     border-radius: 0;
@@ -76,8 +73,7 @@ body.main-site .footer-shell {
 
 :root[data-theme="dark"] body.main-site .nav-shell,
 :root[data-theme="dark"] body.main-site .credential-card,
-:root[data-theme="dark"] body.main-site .focus-card,
-:root[data-theme="dark"] body.main-site .hero-spotlight {
+:root[data-theme="dark"] body.main-site .focus-card {
     background: var(--main-site-surface);
     border-color: var(--line);
 }
@@ -90,8 +86,6 @@ body.main-site .footer-shell {
     border-color: var(--brand);
 }
 
-:root[data-theme="dark"] body.main-site .metric-card,
-:root[data-theme="dark"] body.main-site .hero-focus-card,
 :root[data-theme="dark"] body.main-site .contact-info,
 :root[data-theme="dark"] body.main-site .pinned-posts-block,
 :root[data-theme="dark"] body.main-site .footer-shell {

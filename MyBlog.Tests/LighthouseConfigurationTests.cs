@@ -16,6 +16,7 @@ public sealed class LighthouseConfigurationTests
         var assertions = ci.GetProperty("assert").GetProperty("assertions");
 
         Assert.Equal(formFactor, settings.GetProperty("formFactor").GetString());
+        Assert.Contains("--configuration Release -p:UseAppHost=false", collect.GetProperty("startServerCommand").GetString());
         Assert.True(collect.GetProperty("numberOfRuns").GetInt32() >= 3);
         var urls = collect.GetProperty("url").EnumerateArray().Select(value => value.GetString()).ToArray();
         Assert.Contains("http://127.0.0.1:5087/", urls);
@@ -25,6 +26,23 @@ public sealed class LighthouseConfigurationTests
         Assert.Equal(lcpBudget, assertions.GetProperty("largest-contentful-paint")[1].GetProperty("maxNumericValue").GetInt32());
         Assert.Equal(0.1, assertions.GetProperty("cumulative-layout-shift")[1].GetProperty("maxNumericValue").GetDouble());
         Assert.True(assertions.TryGetProperty("total-blocking-time", out _));
+    }
+
+    [Fact]
+    public void Runner_AttachesBothAuditsToItsOwnBrowserOnAnAssignedPort()
+    {
+        foreach (var fileName in new[] { "lighthouserc.mobile.json", "lighthouserc.desktop.json" })
+        {
+            using var config = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoRoot, fileName)));
+            var settings = config.RootElement.GetProperty("ci").GetProperty("collect").GetProperty("settings");
+            Assert.False(settings.TryGetProperty("port", out _));
+        }
+
+        var runner = File.ReadAllText(Path.Combine(RepoRoot, "scripts", "run-aislepilot-lighthouse.ps1"));
+        Assert.Contains("--remote-debugging-port=0", runner, StringComparison.Ordinal);
+        Assert.Contains("DevToolsActivePort", runner, StringComparison.Ordinal);
+        Assert.Contains("npm run lighthouse:mobile -- \"--collect.settings.port=$debugPort\"", runner, StringComparison.Ordinal);
+        Assert.Contains("npm run lighthouse:desktop -- \"--collect.settings.port=$debugPort\"", runner, StringComparison.Ordinal);
     }
 
     [Fact]
