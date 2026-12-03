@@ -1,4 +1,6 @@
 <!-- PublishedDate: 2026-05-02 -->
+<!-- CoverImage: /images/blog/orleans-grain-mailbox.webp -->
+<!-- Summary: See how Orleans uses virtual actors to handle concurrent updates to shared state, with an interactive demo and a C# example. -->
 <!-- Tags: .NET, Orleans, Distributed Systems, Architecture, Reliability, Career -->
 <!-- ReadingTime: 11 -->
 <!DOCTYPE html>
@@ -1242,7 +1244,7 @@
 
 <h1>Orleans, the mystery revealed</h1>
 
-<h2>The problem Orleans solves</h2>
+<h2 id="concurrent-updates">The problem Orleans solves</h2>
 
 <p>As systems grow, a business item (like an order) gets updated from many places at once, for example:</p>
 
@@ -1262,7 +1264,7 @@
     <li>The code becomes hard to reason about</li>
 </ul>
 
-<p>In simple terms, Orleans tries to solve this by giving each business item a single place where its updates are handled in order.</p>
+<p class="orleans-key-idea">In simple terms, Orleans tries to solve this by giving each business item a single place where its updates are handled in order.</p>
 
 <h2>Where Orleans came from</h2>
 
@@ -1295,7 +1297,7 @@
     </summary>
     <div class="post-capsule-details-body">
         <section class="orleans-demo" aria-label="Orleans interactive demo">
-            <h3>Try Orleans</h3>
+            <h3 id="grain-demo">Try Orleans</h3>
             <p class="orleans-demo-intro">Visual mental model: requests are routed by identity, then each grain processes one message at a time.</p>
             <p class="orleans-demo-helper">Each order id maps to one grain, and each grain handles its queue in order.</p>
             <div class="orleans-mobile-rotate-lock" role="note" aria-live="polite">
@@ -1396,7 +1398,7 @@
 
 <p>In practice, this gives you the feeling of always having "worker 12345", without needing millions of workers permanently running in memory at once.</p>
 
-<h2>How you make your service run on Orleans</h2>
+<h2 id="service-setup">How you make your service run on Orleans</h2>
 
 <p>At a very high level, a minimal Orleans service usually involves three parts:</p>
 
@@ -1501,7 +1503,7 @@ public sealed class OrderState
     <li>Make handlers safe to retry - for example, avoid charging a customer twice if the same payment message is delivered twice</li>
 </ul>
 
-<h2>A grain example</h2>
+<h2 id="grain-example">A grain example</h2>
 
 <p>Good first principles for the following grain:</p>
 
@@ -1544,7 +1546,7 @@ public sealed class OrderState
 
 <p>This makes systems easier to extend, because new consumers can subscribe without changing the producer. However, distributed event processing introduces complexity, such as duplicate delivery, retries, partial failure, and consumers processing events at different times.</p>
 
-<h2>Common mistakes to watch for</h2>
+<h2 id="common-mistakes">Common mistakes to watch for</h2>
 
 <ul>
     <li>Making one grain do too much, rather than keeping it focused on one clear responsibility</li>
@@ -1557,7 +1559,7 @@ public sealed class OrderState
 
 <p>Orleans is not a silver bullet. It is most useful when one business entity has lots of concurrent updates, ordering matters, and coordinating that safely at scale becomes difficult.</p>
 
-<h2>Final take</h2>
+<h2 id="final-take">Final take</h2>
 
 <p>Orleans became much less mysterious once I stopped seeing it as background message magic, and started seeing it as giving each business entity its own safe place to process work sequentially.</p>
 
@@ -1565,6 +1567,13 @@ public sealed class OrderState
 
 <script>
     (() => {
+        const index = document.querySelector(".orleans-index details");
+        if (index) {
+            const narrow = window.matchMedia("(max-width: 850px)");
+            const setIndexLayout = () => { index.open = !narrow.matches; };
+            setIndexLayout();
+            narrow.addEventListener("change", setIndexLayout);
+        }
         const tryBtn = document.getElementById("orleansTryBtn");
         const resetBtn = document.getElementById("orleansResetBtn");
         const demoSurface = document.querySelector(".orleans-demo");

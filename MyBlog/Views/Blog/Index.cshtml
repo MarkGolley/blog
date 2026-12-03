@@ -6,73 +6,62 @@
     ViewData["CanonicalPath"] = "/blog";
 }
 
+@section Head {
+    <link rel="stylesheet" href="~/css/blog-archive.css" asp-append-version="true" />
+}
+
 <section id="blogs" class="blog-page" aria-labelledby="blogs-title">
-    <header class="blog-hero" data-reveal>
-        <p class="hero-kicker">Engineering Writing</p>
+    <header class="blog-archive-header">
         <h1 id="blogs-title">Articles</h1>
-        <p class="section-intro">Practical writing on ASP.NET Core, testing, cloud delivery, and the engineering tradeoffs behind this site.</p>
-        <p class="blog-stat-inline" aria-label="Post summary">
-            @Model.TotalPostCount posts
-            <span aria-hidden="true">•</span>
-            @Model.FilteredPostCount visible
-            <span aria-hidden="true">•</span>
-            @Model.AvailableTags.Count topics
-        </p>
+        <p class="section-intro">Notes on ASP.NET Core, testing, and shipping software.</p>
+        <form method="get" asp-controller="Blog" asp-action="Index" class="blog-filter-form" role="search" aria-label="Articles">
+            <div class="blog-filter-row">
+                <input
+                    type="search"
+                    name="q"
+                    value="@Model.SearchQuery"
+                    placeholder="Search posts..."
+                    aria-label="Search blog posts" />
+
+                <select name="tag" aria-label="Filter by topic">
+                    <option value="">All topics</option>
+                    @foreach (var tag in Model.AvailableTags)
+                    {
+                        if (string.Equals(Model.SelectedTag, tag, StringComparison.OrdinalIgnoreCase))
+                        {
+                            <option value="@tag" selected>@tag</option>
+                        }
+                        else
+                        {
+                            <option value="@tag">@tag</option>
+                        }
+                    }
+                </select>
+
+                <button type="submit">Apply filters</button>
+                @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) || !string.IsNullOrWhiteSpace(Model.SelectedTag))
+                {
+                    <a class="blog-filter-reset" asp-controller="Blog" asp-action="Index">Reset</a>
+                }
+            </div>
+        </form>
+        <p class="blog-results-summary">Showing @Model.FilteredPostCount of @Model.TotalPostCount posts.</p>
     </header>
 
-    <form method="get" asp-controller="Blog" asp-action="Index" class="blog-filter-form blog-filter-card" data-reveal>
-        <div class="blog-filter-row">
-            <input
-                type="search"
-                name="q"
-                value="@Model.SearchQuery"
-                placeholder="Search posts..."
-                aria-label="Search blog posts" />
-
-            <select name="tag" aria-label="Filter by tag">
-                <option value="">All topics</option>
-                @foreach (var tag in Model.AvailableTags)
-                {
-                    if (string.Equals(Model.SelectedTag, tag, StringComparison.OrdinalIgnoreCase))
-                    {
-                        <option value="@tag" selected>@tag</option>
-                    }
-                    else
-                    {
-                        <option value="@tag">@tag</option>
-                    }
-                }
-            </select>
-
-            <button type="submit">Apply filters</button>
-            @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) || !string.IsNullOrWhiteSpace(Model.SelectedTag))
-            {
-                <a class="blog-filter-reset" asp-controller="Blog" asp-action="Index">Reset</a>
-            }
-        </div>
-    </form>
-
-    <p class="blog-results-summary" data-reveal>
-        Showing @Model.FilteredPostCount of @Model.TotalPostCount posts.
-    </p>
-
-    <div class="pinned-posts-block" data-reveal>
-        <h2 class="blog-subtitle">Featured articles</h2>
-        @if (Model.FeaturedPosts.Any())
-        {
+    @if (Model.FeaturedPosts.Count > 0)
+    {
+        <div class="blog-featured">
+            <h2 class="blog-subtitle">Featured articles</h2>
             <div class="blog-list pinned-blog-list">
-                @foreach (var item in Model.FeaturedPosts)
+                @for (var index = 0; index < Model.FeaturedPosts.Count; index++)
                 {
-                    <article class="blog-post pinned-blog-post" id="featured-post-@item.Post.Id" data-reveal>
+                    var item = Model.FeaturedPosts[index];
+                    var isLead = index == 0;
+                    var postClass = isLead ? "blog-post pinned-blog-post blog-post-lead" : "blog-post pinned-blog-post";
+                    <article class="@postClass" id="featured-post-@item.Post.Id" data-reveal>
                         <div class="blog-post-row">
                             <div class="blog-post-main">
                                 <div class="blog-post-content-shell">
-                                    @if (!string.IsNullOrWhiteSpace(item.Post.CoverImageUrl))
-                                    {
-                                        <a class="blog-post-cover-link" asp-controller="Blog" asp-action="Post" asp-route-slug="@item.Post.Id" aria-hidden="true" tabindex="-1">
-                                            <img class="blog-post-cover" src="@item.Post.CoverImageUrl" alt="" loading="lazy" decoding="async" />
-                                        </a>
-                                    }
                                     <div class="blog-post-content">
                                         <h3>
                                             <a class="post-title-link" asp-controller="Blog" asp-action="Post" asp-route-slug="@item.Post.Id">
@@ -80,7 +69,6 @@
                                             </a>
                                         </h3>
                                         <div class="post-meta">
-                                            <span class="pinned-badge">Featured</span>
                                             @item.Post.DatePosted.ToString("dd MMMM yyyy")
                                             <span class="meta-dot">•</span>
                                             @item.Post.ReadingTimeMinutes min read
@@ -89,7 +77,7 @@
                                         {
                                             <p class="blog-post-summary">@item.Post.Summary</p>
                                         }
-                                        @if (item.Post.Tags.Any())
+                                        @if (isLead && item.Post.Tags.Any())
                                         {
                                             <div class="tag-list">
                                                 @foreach (var tag in item.Post.Tags.Take(4))
@@ -99,6 +87,12 @@
                                             </div>
                                         }
                                     </div>
+                                    @if (!string.IsNullOrWhiteSpace(item.Post.CoverImageUrl))
+                                    {
+                                        <a class="blog-post-cover-link" asp-controller="Blog" asp-action="Post" asp-route-slug="@item.Post.Id" aria-hidden="true" tabindex="-1">
+                                            <img class="blog-post-cover" src="@item.Post.CoverImageUrl" alt="" loading="lazy" decoding="async" />
+                                        </a>
+                                    }
                                 </div>
                             </div>
                             <form asp-controller="Blog" asp-action="TogglePostLike" method="post" class="like-form like-form-inline" data-like-async="true">
@@ -118,18 +112,13 @@
                     </article>
                 }
             </div>
-        }
-        else
-        {
-            <p class="section-intro">No featured articles match the current filter.</p>
-        }
-    </div>
+        </div>
+    }
 
-    <h2 class="blog-subtitle" data-reveal>More articles</h2>
-
-    <div class="blog-list">
-        @if (Model.Posts.Any())
-        {
+    @if (Model.Posts.Count > 0)
+    {
+        <h2 class="blog-subtitle" data-reveal>@(Model.FeaturedPosts.Count > 0 ? "More articles" : "Article results")</h2>
+        <div class="blog-list">
             @foreach (var item in Model.Posts)
             {
                 <article class="blog-post" id="post-@item.Post.Id" data-reveal>
@@ -185,16 +174,16 @@
                     </div>
                 </article>
             }
-        }
-        else
-        {
-            <div class="blog-empty-state">
-                <h2>No articles match these filters</h2>
-                <p>Try a broader search or clear the topic filter to see the full archive.</p>
-                <a class="btn btn-secondary" asp-controller="Blog" asp-action="Index">Clear filters</a>
-            </div>
-        }
-    </div>
+        </div>
+    }
+    else if (Model.FilteredPostCount == 0)
+    {
+        <div class="blog-empty-state">
+            <h2>No articles match these filters</h2>
+            <p>Try a broader search or clear the topic filter to see the full archive.</p>
+            <a class="btn btn-secondary" asp-controller="Blog" asp-action="Index">Clear filters</a>
+        </div>
+    }
 
     <partial name="_SubscribeForm" model="(Context.Request.Path + Context.Request.QueryString).ToString()" />
 </section>
