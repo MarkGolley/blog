@@ -5,19 +5,25 @@ namespace MyBlog.Tests;
 
 public sealed partial class PlaywrightE2ETests
 {
-    [Fact]
-    public async Task Mobile_AislePilotMealCard_ExposesRecipeSwapSaveAndIgnoreAsPrimaryActions()
+    [Theory]
+    [InlineData(390)]
+    [InlineData(1280)]
+    public async Task AislePilotMealCard_PrioritisesRecipeAndSwap(int width)
     {
         if (!IsE2EEnabled())
         {
             return;
         }
 
-        await using var context = await CreateMobileContextAsync();
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = width, Height = 844 },
+            ReducedMotion = ReducedMotion.Reduce
+        });
         var page = await context.NewPageAsync();
         await GoToAislePilotAndGeneratePlanAsync(page);
 
-        var activeMeal = page.Locator("[data-day-meal-panel][aria-hidden='false']").First;
+        var activeMeal = page.Locator("[data-day-card-slide][aria-hidden='false']:not([data-day-carousel-ghost='true']) [data-day-meal-panel][aria-hidden='false']").First;
         await activeMeal.WaitForAsync();
         Assert.Contains("View recipe", await activeMeal.Locator(".aislepilot-meal-image-hint-primary").InnerTextAsync(), StringComparison.OrdinalIgnoreCase);
 
@@ -33,8 +39,11 @@ public sealed partial class PlaywrightE2ETests
         Assert.StartsWith("meal-swap-", await swap.GetAttributeAsync("form"), StringComparison.Ordinal);
         Assert.StartsWith("meal-save-", await save.GetAttributeAsync("form"), StringComparison.Ordinal);
         Assert.StartsWith("meal-ignore-", await ignore.GetAttributeAsync("form"), StringComparison.Ordinal);
-        Assert.True((await recipe.BoundingBoxAsync())?.Height >= 44);
-        Assert.True((await swap.BoundingBoxAsync())?.Height >= 44);
+        var recipeBox = (await recipe.BoundingBoxAsync())!;
+        var swapBox = (await swap.BoundingBoxAsync())!;
+        Assert.Equal(recipeBox.Y, swapBox.Y);
+        Assert.True(recipeBox.Height >= 48 && swapBox.Height >= 48);
+        Assert.True((await save.BoundingBoxAsync())!.Y >= recipeBox.Y + recipeBox.Height);
         Assert.True((await save.BoundingBoxAsync())?.Height >= 44);
         Assert.True((await ignore.BoundingBoxAsync())?.Height >= 44);
 
@@ -46,5 +55,9 @@ public sealed partial class PlaywrightE2ETests
         Assert.False(await activeMeal.Locator("[data-inline-details-panel]").IsVisibleAsync());
 
         Assert.False(await activeMeal.Locator(".aislepilot-more-actions-trigger").IsVisibleAsync());
+        var title = activeMeal.Locator("h3.aislepilot-day-meal-title");
+        var previousMeal = await title.InnerTextAsync();
+        await swap.ClickAsync();
+        await Assertions.Expect(title).Not.ToHaveTextAsync(previousMeal);
     }
 }

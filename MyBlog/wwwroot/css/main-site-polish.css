@@ -7,6 +7,11 @@ body.main-site {
     background: var(--main-site-canvas);
 }
 
+:root:not([data-theme="dark"]) body.main-site {
+    --panel: #f5efdf;
+    --panel-strong: #faf3e4;
+}
+
 body.main-site::before,
 body.main-site .page-aurora {
     display: none;
@@ -56,6 +61,42 @@ body.main-site .nav-shell {
     box-shadow: 0 2px 8px rgba(9, 25, 42, 0.06);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+}
+
+body.main-site .theme-toggle {
+    background: var(--main-site-surface);
+}
+
+body.main-site .theme-toggle:hover {
+    background: color-mix(in srgb, var(--main-site-surface) 88%, var(--brand));
+}
+
+body.main-site .btn-secondary,
+body.main-site .like-btn,
+body.main-site .blog-filter-row input,
+body.main-site .blog-filter-row select,
+body.main-site .subscribe-row input,
+body.main-site .contact-form input,
+body.main-site .contact-form textarea,
+body.main-site .thread-control-btn,
+body.main-site .reply-form,
+body.main-site .table-wrap,
+body.main-site .subscribe-card,
+body.main-site .post-brief,
+body.main-site .post-jump-nav,
+body.main-site .case-details,
+body.main-site .case-details > summary,
+body.main-site .policy-note,
+body.main-site .footer-shell,
+body.main-site .diagram-step-chain span,
+body.main-site .agent-stack-grid span,
+body.main-site .context-flow span,
+body.main-site .autonomy-ladder span {
+    background: var(--main-site-surface);
+}
+
+body.main-site.route-blog .blog-hero {
+    background: var(--panel);
 }
 
 body.main-site .footer-shell {
@@ -110,5 +151,99 @@ body.main-site .footer-shell {
     body.main-site.route-projects .case-status-pill {
         white-space: normal;
         text-align: center;
+    }
+}
+
+body.main-site.route-projects main > section {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.projects-intro {
+    background: #123f44;
+    border-radius: var(--radius-lg);
+    padding: clamp(1.4rem, 4vw, 3rem);
+    margin-bottom: 1.5rem;
+}
+
+.projects-intro h1,
+.projects-intro .section-intro {
+    color: #fff6db;
+}
+
+.projects-intro .section-intro {
+    max-width: 54ch;
+    margin-bottom: 0;
+}
+
+.route-projects .case-template {
+    border-top: 3px solid var(--brand);
+    box-shadow: none;
+    padding: clamp(1rem, 2vw, 1.6rem);
+}
+
+.route-about .about-content {
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 4rem);
+}
+
+.route-about .about-image img {
+    display: block;
+    border: 0.45rem solid var(--main-site-surface);
+    box-shadow: 0 4px 14px rgba(20, 32, 51, 0.12);
+}
+
+.route-about .about-text h1,
+.contact-intro h1,
+.projects-intro h1 {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.05;
+    margin-bottom: 0.65rem;
+}
+
+.route-contact #contact {
+    max-width: 48rem;
+    margin-inline: auto;
+}
+
+.contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.4rem;
+    font-weight: 600;
+}
+
+.contact-compose {
+    margin-top: 1.5rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+}
+
+.contact-compose .contact-form {
+    display: grid;
+    gap: 1rem;
+}
+
+.contact-compose button {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+@media (min-width: 640px) {
+    .contact-compose .contact-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .contact-message {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 800px) {
+    .route-projects .case-template-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
     }
 }

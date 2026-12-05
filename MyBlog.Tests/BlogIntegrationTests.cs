@@ -887,10 +887,10 @@ public partial class BlogIntegrationTests : IClassFixture<TestWebApplicationFact
 
         var html = await client.GetStringAsync("/about");
 
-        Assert.Contains("focused on reliable delivery", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("C#/.NET engineer", html, StringComparison.Ordinal);
         Assert.Contains("View selected work", html, StringComparison.Ordinal);
         Assert.Contains("Working style", html, StringComparison.Ordinal);
-        Assert.Contains("the concise version is", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Burley in Wharfedale", html, StringComparison.Ordinal);
         Assert.DoesNotContain("short recruiter version", html, StringComparison.OrdinalIgnoreCase);
     }
 

@@ -789,7 +789,7 @@
                                                                 data-recipe-details-trigger
                                                                 aria-controls="@detailsPanelId"
                                                                 aria-expanded="false">Recipe</button>
-                                                        <button type="submit" form="@swapFormId" class="aislepilot-meal-primary-action" data-loading-label="Swapping..." data-loading-delay-ms="320" aria-label="Swap meal" title="Swap meal">Swap</button>
+                                                        <button type="submit" form="@swapFormId" class="aislepilot-meal-primary-action is-swap" data-loading-label="Swapping..." data-loading-delay-ms="320" aria-label="Swap meal" title="Swap meal">Swap meal</button>
                                                          <button type="submit" form="@saveFormId" class="aislepilot-meal-primary-action@(isSavedMeal ? " is-saved" : string.Empty)" aria-label="@saveActionLabel" title="@saveActionLabel">@(isSavedMeal ? "Unsave" : "Save")</button>
                                                          <button type="submit" form="@ignoreFormId" class="aislepilot-meal-primary-action is-danger" data-loading-label="Updating..." data-loading-delay-ms="180" aria-label="Ignore meal" title="Ignore meal">Ignore</button>
                                                      </div>
@@ -1038,26 +1038,20 @@
                         @mealIngredientEstimateLabel: @result.EstimatedTotalCost.ToString("C", ukCulture). @shoppingEstimateDisclaimer
                     </p>
                     <p class="aislepilot-shopping-instruction">Tick items you have or have picked up. This does not change the plan estimate.</p>
+                    <label class="aislepilot-shopping-search">
+                        <span class="sr-only">Find an item in this shopping list</span>
+                        <input type="search"
+                               inputmode="search"
+                               autocomplete="off"
+                               placeholder="Find an item"
+                               data-shopping-search />
+                    </label>
                     <div class="aislepilot-shopping-toolbar">
                         <p class="aislepilot-shopping-progress" data-shopping-progress role="status" aria-live="polite"></p>
-                        <label class="aislepilot-shopping-search">
-                            <span class="sr-only">Find an item in this shopping list</span>
-                            <input type="search"
-                                   inputmode="search"
-                                   autocomplete="off"
-                                   placeholder="Find an item"
-                                   data-shopping-search />
-                        </label>
                         <label class="aislepilot-shopping-filter">
                             <input type="checkbox" data-shopping-hide-checked />
-                            <span data-shopping-filter-label>Hide checked items</span>
+                            <span data-shopping-filter-label>Only remaining</span>
                         </label>
-                        <button type="button" class="aislepilot-shopping-reset" data-shopping-reset>Reset checks</button>
-                        <div class="aislepilot-shopping-reset-confirm" data-shopping-reset-confirm hidden>
-                            <span>Clear all checks from this list?</span>
-                            <button type="button" data-shopping-reset-accept>Reset</button>
-                            <button type="button" data-shopping-reset-cancel>Cancel</button>
-                        </div>
                     </div>
                     <p class="aislepilot-shopping-filter-empty" data-shopping-filter-empty hidden>No matching items.</p>
                     @if (result.IncludeDessertAddOn)
@@ -1117,6 +1111,14 @@
                             <p class="aislepilot-card-meta" data-custom-shopping-empty>No extra items yet.</p>
                             <ul class="aislepilot-shop-list" data-custom-shopping-list hidden></ul>
                         </article>
+                    </div>
+                    <div class="aislepilot-shopping-reset-area">
+                        <button type="button" class="aislepilot-shopping-reset" data-shopping-reset>Reset checks</button>
+                        <div class="aislepilot-shopping-reset-confirm" data-shopping-reset-confirm hidden>
+                            <span>Clear all checks from this list?</span>
+                            <button type="button" data-shopping-reset-accept>Reset</button>
+                            <button type="button" data-shopping-reset-cancel>Cancel</button>
+                        </div>
                     </div>
                 </section>
 

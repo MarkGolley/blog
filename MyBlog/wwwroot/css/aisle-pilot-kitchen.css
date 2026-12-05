@@ -245,6 +245,37 @@ border: 0;
 .aislepilot-app .aislepilot-setup-mode-toggle-title { white-space: normal; line-height: 1.4; }
 .aislepilot-app .aislepilot-setup-mode-toggle-icon { display: none; }
 }
+
+.aislepilot-app:not(.has-results) .aislepilot-app-head {
+    padding-block: .25rem;
+    border-bottom: 0;
+}
+
+.aislepilot-app:not(.has-results) #aislepilot-setup .aislepilot-section-title {
+    font: 500 clamp(1.65rem, 3vw, 2.35rem)/1.12 Georgia, serif;
+    color: var(--ap-refresh-text);
+}
+
+.aislepilot-app:not(.has-results) #aislepilot-setup .aislepilot-section-head {
+    margin-bottom: .75rem;
+}
+
+.aislepilot-app:not(.has-results) .aislepilot-setup-mode-toggle {
+    min-height: 3rem;
+    padding: .65rem .85rem !important;
+}
+
+.aislepilot-app:not(.has-results) .aislepilot-setup-step {
+    padding-block: .5rem;
+}
+
+.aislepilot-summary-preferences > summary {
+    cursor: pointer;
+    min-height: 44px;
+    padding-block: .7rem;
+    color: var(--ap-refresh-primary);
+    font-weight: 600;
+}
 :root[data-theme] .aislepilot-app :is(
 .aislepilot-field, .aislepilot-checkboxes, .aislepilot-outcome-summary,
 .aislepilot-head-menu-panel, .aislepilot-head-menu-item,

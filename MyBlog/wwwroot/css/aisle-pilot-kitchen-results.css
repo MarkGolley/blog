@@ -134,6 +134,48 @@ border-radius: 8px;
 .aislepilot-shopping-item-name{min-width:0;overflow-wrap:anywhere;color:var(--ap-refresh-text)}
 .aislepilot-shopping-item-quantity{color:var(--ap-refresh-text-muted)}
 .aislepilot-shopping-item-price{color:var(--ap-refresh-text-muted);text-align:right;white-space:nowrap}
+
+#aislepilot-shop .aislepilot-shopping-search {
+    display: block;
+    max-width: 32rem;
+    margin-block: .75rem;
+}
+#aislepilot-shop .aislepilot-shopping-progress {
+    grid-column: 1;
+    font-size: 1rem;
+}
+#aislepilot-shop .aislepilot-shopping-filter {
+    min-height: 44px;
+}
+#aislepilot-shop .aislepilot-checkbox-item {
+    min-height: 52px;
+    width: 100%;
+    box-sizing: border-box;
+    align-items: center;
+    cursor: pointer;
+}
+#aislepilot-shop [data-shopping-item-input] {
+    width: 1.4rem;
+    height: 1.4rem;
+    accent-color: var(--ap-refresh-primary);
+}
+.aislepilot-shopping-reset-area {
+    margin-top: 1rem;
+}
+@media (max-width: 600px) {
+    #aislepilot-shop .aislepilot-shopping-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #aislepilot-shop .aislepilot-shop-card,
+    #aislepilot-shop .aislepilot-shopping-search {
+        min-width: 0;
+    }
+}
+@media (max-width: 360px) {
+    #aislepilot-shop .aislepilot-custom-shopping-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 @media(max-width:600px){.aislepilot-window-shell[data-window-active='aislepilot-shop'] .aislepilot-window-viewport{overflow-x:clip;overflow-y:visible}.aislepilot-shopping-item-name{grid-column:1/-1}.aislepilot-shopping-item-content{grid-template-columns:minmax(0,1fr) auto}.aislepilot-shopping-toolbar{position:sticky;top:.5rem;z-index:12;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem .6rem;padding:.55rem;box-shadow:0 10px 24px rgb(15 35 28 / .12)}.aislepilot-shopping-progress{grid-column:1/-1;font-size:.82rem}.aislepilot-shopping-search{grid-column:1/-1;min-width:0}.aislepilot-shopping-search input{min-height:42px}.aislepilot-shopping-filter{width:auto;min-height:40px;font-size:.82rem}.aislepilot-shopping-reset{min-height:40px;font-size:.82rem}.aislepilot-shopping-reset-confirm{grid-column:1/-1}.aislepilot-shop-card{padding:.75rem}.aislepilot-shop-card:not([open]){padding-bottom:.75rem}}
 :root[data-theme] .aislepilot-app :is(.aislepilot-window-tab,.aislepilot-day-carousel-dot,.aislepilot-day-meal-tab)[aria-selected='true'] {
 background: var(--ap-refresh-primary);
@@ -146,8 +188,10 @@ padding: clamp(0.85rem, 2vw, 1.5rem);
 }
 .aislepilot-app .aislepilot-day-meal-title {
 font-family: Georgia, 'Times New Roman', serif;
-font-size: clamp(1.35rem, 2.5vw, 1.85rem);
-line-height: 1.25;
+font-size: clamp(1.55rem, 3vw, 2.25rem);
+line-height: 1.12;
+text-wrap: balance;
+overflow-wrap: anywhere;
 letter-spacing: -0.02em;
 font-weight: 400;
 width: 100%;
@@ -211,7 +255,29 @@ border-radius: 8px;
 box-shadow: none;
 }
 :root[data-theme] .aislepilot-app .aislepilot-meal-primary-actions {
-grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .25rem .6rem;
+}
+.aislepilot-day-meal-panel .aislepilot-meal-image-hint-chips {
+    display: none;
+}
+:root[data-theme] .aislepilot-app .aislepilot-meal-primary-action:is(.is-recipe, .is-swap) {
+    min-height: 48px;
+    font-size: 1rem;
+}
+:root[data-theme] .aislepilot-app .aislepilot-meal-primary-action.is-swap {
+    background: color-mix(in srgb, var(--ap-refresh-primary) 13%, var(--ap-refresh-surface));
+    border-color: var(--ap-refresh-primary);
+}
+:root[data-theme] .aislepilot-app .aislepilot-meal-primary-actions:not(.is-single-action) button:not(.is-recipe, .is-swap) {
+    background: transparent;
+    border-color: transparent;
+    width: fit-content;
+    justify-self: center;
+}
+:root[data-theme] .aislepilot-app .aislepilot-meal-primary-actions button:focus-visible {
+    outline: 2px solid var(--ap-refresh-text);
+    outline-offset: 2px;
 }
 :root[data-theme] .aislepilot-app .aislepilot-meal-primary-actions.is-single-action {
 grid-template-columns: minmax(0, 1fr);
