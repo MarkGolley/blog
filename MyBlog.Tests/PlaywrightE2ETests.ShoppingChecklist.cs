@@ -37,7 +37,8 @@ public sealed partial class PlaywrightE2ETests
         await reset.ClickAsync();
         await confirmation.Locator("[data-shopping-reset-accept]").ClickAsync();
         Assert.Equal(0, await page.Locator("#aislepilot-shop [data-shopping-item-input]:checked").CountAsync());
-        Assert.Equal("0", (await page.Locator("[data-shopping-progress]").TextContentAsync())?.Split(' ')[0]);
+        var total = await page.Locator("#aislepilot-shop [data-shopping-item-input]").CountAsync();
+        await Assertions.Expect(page.Locator("[data-shopping-progress]")).ToHaveTextAsync($"{total} items left");
         Assert.Equal("Kitchen roll", (await page.Locator("[data-custom-shopping-list] [data-shopping-item-text]").TextContentAsync())?.Trim());
         Assert.Equal("keep-me", await page.EvaluateAsync<string>("() => localStorage.getItem('aislepilot:unrelated-test') || ''"));
         Assert.Equal("Reset checks", await page.EvaluateAsync<string>("() => document.activeElement?.textContent?.trim() || ''"));
@@ -55,17 +56,18 @@ public sealed partial class PlaywrightE2ETests
         var labels = page.Locator("#aislepilot-shop [data-shopping-department] [data-shopping-item-label]");
         var total = await labels.CountAsync();
         Assert.True(total > 0);
-        Assert.Contains($"0 of {total} items checked", await page.Locator("[data-shopping-progress]").TextContentAsync());
+        Assert.Equal($"{total} items left", await page.Locator("[data-shopping-progress]").TextContentAsync());
 
         var first = labels.First;
         var firstKey = await first.GetAttributeAsync("data-shopping-item-key");
-        await first.ClickAsync();
-        Assert.Contains($"1 of {total} items checked", await page.Locator("[data-shopping-progress]").TextContentAsync());
+        Assert.True((await first.BoundingBoxAsync())!.Height >= 52);
+        await first.Locator(".aislepilot-shopping-item-quantity").TapAsync();
+        Assert.Equal($"{total - 1} items left", await page.Locator("[data-shopping-progress]").TextContentAsync());
 
         var filter = page.Locator("[data-shopping-hide-checked]");
         await filter.CheckAsync();
         Assert.True(await first.Locator("xpath=ancestor::li[1]").IsHiddenAsync());
-        Assert.Contains("Show all items", await page.Locator("[data-shopping-filter-label]").TextContentAsync());
+        Assert.Equal("Only remaining", await page.Locator("[data-shopping-filter-label]").TextContentAsync());
 
         var nextCheckbox = labels.Nth(1).Locator("[data-shopping-item-input]");
         await nextCheckbox.FocusAsync();

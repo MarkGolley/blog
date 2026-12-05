@@ -4,6 +4,32 @@ namespace MyBlog.Tests;
 
 public sealed partial class PlaywrightE2ETests
 {
+    [Fact]
+    public async Task MainNavigation_ThemeToggleUsesSiteSurfaceInLightMode()
+    {
+        if (!IsE2EEnabled()) return;
+
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ColorScheme = ColorScheme.Light,
+            ViewportSize = new() { Width = 1280, Height = 844 }
+        });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync($"{_appHost!.BaseUrl}/blog");
+
+        var toggle = page.Locator(".theme-toggle");
+        await Assertions.Expect(toggle).ToBeVisibleAsync();
+        await Assertions.Expect(toggle).Not.ToHaveCSSAsync("background-color", "rgb(255, 255, 255)");
+        var search = page.Locator(".blog-filter-row input[type='search']");
+        await Assertions.Expect(search).ToHaveCSSAsync("background-color", "rgb(250, 243, 228)");
+
+        await page.GotoAsync($"{_appHost.BaseUrl}/projects");
+        var secondaryButton = page.Locator(".btn-secondary").First;
+        await Assertions.Expect(secondaryButton).ToHaveCSSAsync("background-color", "rgb(250, 243, 228)");
+        var details = page.Locator(".case-details > summary").First;
+        await Assertions.Expect(details).ToHaveCSSAsync("background-color", "rgb(250, 243, 228)");
+    }
+
     [Theory]
     [InlineData(390, ColorScheme.Dark)]
     [InlineData(1280, ColorScheme.Dark)]
@@ -47,6 +73,13 @@ public sealed partial class PlaywrightE2ETests
 
         if (width >= 680)
         {
+            if (theme == ColorScheme.Light)
+            {
+                var inactive = page.Locator("#primary-nav .nav-link:not(.is-active)").First;
+                await inactive.HoverAsync();
+                await Assertions.Expect(inactive).ToHaveCSSAsync("background-color",
+                    new System.Text.RegularExpressions.Regex("^color\\(srgb "));
+            }
             await active.HoverAsync();
             var hoverRatios = await active.EvaluateAsync<double[]>(readGradientContrast);
             Assert.Equal(ratios, hoverRatios);

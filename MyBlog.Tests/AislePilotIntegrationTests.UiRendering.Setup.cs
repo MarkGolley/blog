@@ -11,7 +11,7 @@ public partial class AislePilotIntegrationTests
 
         var html = await client.GetStringAsync("/projects/aisle-pilot");
 
-        Assert.Contains("Choose four essentials", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Build your meal plan", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("How many people?", html, StringComparison.OrdinalIgnoreCase);
         Assert.Matches(new Regex(@"data-plan-basic-item=""meal-types""[^>]*open", RegexOptions.IgnoreCase), html);
         Assert.Matches(new Regex(@"data-plan-basic-item=""plan-days""[^>]*open", RegexOptions.IgnoreCase), html);

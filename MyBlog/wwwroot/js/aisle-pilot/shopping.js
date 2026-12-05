@@ -13,15 +13,12 @@ const hideChecked=hideToggle instanceof HTMLInputElement && hideToggle.checked;
 const searchInput=shop.querySelector("[data-shopping-search]");
 const searchQuery=searchInput instanceof HTMLInputElement ? searchInput.value.trim().toLocaleLowerCase() : "";
 const progress=shop.querySelector("[data-shopping-progress]");
-const filterLabel=shop.querySelector("[data-shopping-filter-label]");
 const emptyState=shop.querySelector("[data-shopping-filter-empty]");
 if (progress instanceof HTMLElement) {
-progress.textContent=labels.length > 0 && checked.length===labels.length
+const remaining = labels.length - checked.length;
+progress.textContent=labels.length > 0 && remaining===0
 ? "All items checked"
-: `${checked.length} of ${labels.length} items checked`;
-}
-if (filterLabel instanceof HTMLElement) {
-filterLabel.textContent=hideChecked ? "Show all items" : "Hide checked items";
+: `${remaining} ${remaining === 1 ? "item" : "items"} left`;
 }
 labels.forEach(label=>{
 const item=label.closest("li");
@@ -39,12 +36,11 @@ if (count instanceof HTMLElement) count.textContent=`${remaining} of ${departmen
 if (department instanceof HTMLElement) department.hidden=visible===0;
 });
 if (emptyState instanceof HTMLElement) {
-const visibleDepartments=Array.from(shop.querySelectorAll("[data-shopping-department]"))
-.some(department=>department instanceof HTMLElement && !department.hidden);
-emptyState.hidden=visibleDepartments || (searchQuery.length===0 && !hideChecked);
+const hasMatches=labels.some(label=>!label.closest("li")?.hidden);
+emptyState.hidden=hasMatches || (searchQuery.length===0 && !hideChecked);
 emptyState.textContent=searchQuery.length > 0
 ? `No items match “${searchInput.value.trim()}”.`
-: "Everything on the generated list is checked.";
+: "Everything on your list is checked.";
 }
 };
 const readShoppingItemState=()=>{
@@ -159,7 +155,7 @@ delete currentState[shoppingItemKey];
 syncShoppingItemVisualState(label, checkbox.checked);
 writeShoppingItemState();
 const hideToggle=document.querySelector("[data-shopping-hide-checked]");
-if (checkbox.checked && hideToggle instanceof HTMLInputElement && hideToggle.checked) hideToggle.focus();
+if (checkbox.checked && hideToggle instanceof HTMLInputElement && hideToggle.checked) hideToggle.focus({preventScroll:true});
 syncShoppingChecklistStatus();
 });
 });

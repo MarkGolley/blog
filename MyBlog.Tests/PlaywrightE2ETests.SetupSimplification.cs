@@ -28,6 +28,7 @@ public sealed partial class PlaywrightE2ETests
             var page = await mobileContext.NewPageAsync();
             await page.GotoAsync($"{_appHost.BaseUrl}/projects/aisle-pilot");
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Assertions.Expect(page.Locator("#aislepilot-household-size")).ToBeInViewportAsync(new() { Ratio = 1 });
 
             var metrics = await page.EvaluateAsync<double[]>(
                 """
@@ -72,6 +73,7 @@ public sealed partial class PlaywrightE2ETests
             var page = await desktopContext.NewPageAsync();
             await page.GotoAsync($"{_appHost.BaseUrl}/projects/aisle-pilot");
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await Assertions.Expect(page.Locator("#aislepilot-household-size")).ToBeInViewportAsync(new() { Ratio = 1 });
 
             Assert.True(await page.Locator(".aislepilot-setup-summary:not(.is-generator)").IsVisibleAsync());
             Assert.True(await page.Locator("#aislepilot-planner-mode .aislepilot-outcome-summary").IsVisibleAsync());

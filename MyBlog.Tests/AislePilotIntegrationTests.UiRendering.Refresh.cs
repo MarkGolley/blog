@@ -12,7 +12,7 @@ public partial class AislePilotIntegrationTests
         var html = await client.GetStringAsync("/projects/aisle-pilot");
 
         Assert.Contains("class=\"aislepilot-app-head-main\"", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("class=\"aislepilot-app-head-topline\"", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("class=\"aislepilot-app-head-topline\"", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("class=\"aislepilot-head-primary-action\"", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("href=\"#aislepilot-setup\"", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Start with settings", html, StringComparison.OrdinalIgnoreCase);
@@ -27,17 +27,13 @@ public partial class AislePilotIntegrationTests
         var html = await client.GetStringAsync("/projects/aisle-pilot");
 
         Assert.DoesNotContain("class=\"aislepilot-app-head-metrics\"", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("class=\"aislepilot-setup-track\"", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("class=\"aislepilot-setup-track\"", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("What would you like to do?", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Plan my week", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Use my ingredients", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("aislepilot-setup-mode-toggle--weekly", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("class=\"aislepilot-setup-mode-toggle-detail\"", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Matches(
-            new Regex(
-                @"<div class=""aislepilot-brand-row"">[\s\S]*?</div>\s*<div class=""aislepilot-app-head-content"">",
-                RegexOptions.IgnoreCase),
-            html);
+        Assert.Contains("AislePilot meal planner", html, StringComparison.Ordinal);
     }
 
     [Fact]

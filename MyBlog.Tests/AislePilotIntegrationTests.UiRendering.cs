@@ -86,8 +86,7 @@ public partial class AislePilotIntegrationTests : IClassFixture<TestWebApplicati
 
         Assert.Contains("/css/aisle-pilot-refresh.css", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("class=\"aislepilot-setup-workspace\"", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Step 1", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Start with the essentials", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("How many people?", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Shape your week", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("class=\"aislepilot-setup-summary\"", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Your weekly plan", html, StringComparison.OrdinalIgnoreCase);
