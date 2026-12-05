@@ -71,11 +71,11 @@ public partial class AislePilotIntegrationTests
         var html = await client.GetStringAsync("/projects/aisle-pilot");
         var modeScript = File.ReadAllText(Path.Combine(RepoRoot, "MyBlog", "wwwroot", "js", "aisle-pilot", "setup-mode.js"));
 
-        Assert.Contains("Plan my week", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Use my ingredients", html, StringComparison.OrdinalIgnoreCase);
+        var modeTitles = Regex.Matches(html, @"<span class=""aislepilot-setup-mode-toggle-title"">([^<]+)</span>")
+            .Select(match => match.Groups[1].Value).ToArray();
+        Assert.Equal(new[] { "Plan my week", "Use my ingredients" }, modeTitles);
         Assert.Contains("Starts with 7 days, 3 meals a day, Tesco and a £65 budget", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Starts flexible", html, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("Meal planner", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Generator snapshot", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("storedMode ?? visibleMode ?? defaultMode", modeScript, StringComparison.Ordinal);
         Assert.Contains("forceDefault", modeScript, StringComparison.Ordinal);
