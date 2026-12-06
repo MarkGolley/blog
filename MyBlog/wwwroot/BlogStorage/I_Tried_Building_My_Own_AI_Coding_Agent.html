@@ -14,7 +14,7 @@
 <body>
 <p>Every time I run through my AI allowance halfway through a job, I find myself wondering what it would cost to run the model myself. I already pay for the convenience of having someone else look after it. How much of that convenience do I actually need?</p>
 <p>I gave myself a budget of £20 to £30 a month and picked a job in the code behind this website. I wanted to answer two questions. Could hosting my own language model save me money? And when I sat down to write software, would I reach for it as readily as I reach for Codex?</p>
-<p>I've decided to go back to Codex. I haven't established a monthly saving, and I wouldn't choose this setup for my everyday development work. What surprised me was how close I came to making that decision for the wrong reason.</p>
+<p><strong>Spoiler:</strong> I'm going back to Codex. I haven't established a monthly saving, and I wouldn't choose this setup for my everyday development work. What surprised me was how close I came to making that decision for the wrong reason.</p>
 
 <nav class="post-jump-nav" aria-label="Article sections">
 <a href="#hosting">Renting the hardware</a>
@@ -25,27 +25,34 @@
 
 <h2 id="hosting">Could I rent the computer only when I needed it?</h2>
 <p>The appeal was simple. I don't write code around the clock. If I could rent a powerful graphics processor, use it for a session and let it shut down afterwards, perhaps I could afford a better model than I'd expected.</p>
-<p>I learned to package a model with Ollama, the software that runs it, and put the pair on Google Cloud Run. My laptop could ask it questions privately. Google would start one machine when needed and let it scale back to zero. Packing the model into the image meant a long build up front, but the machine wouldn't have to fetch the model separately every time it woke up.</p>
+<p>I learned to package a model with Ollama, the software that runs it, and put the pair on Google Cloud Run. My laptop could ask it questions privately. Google would start one machine when needed and let it scale back to zero. The largest files in that package held the model weights. These are the numbers the model learned during training. It uses them in the calculations that predict each next piece of text. A GPU can do many of those calculations at once. Loading the weights into its own memory keeps them close to the processor as it generates each word. Bundling them with Ollama saved a separate download at startup, though they still had to be loaded into GPU memory.</p>
 <figure class="post-diagram post-diagram-loop">
 <div class="diagram-step-chain"><span>Agent on my laptop</span><span>Identity check</span><span>Model on a rented GPU</span></div>
 <figcaption>The agent opened files and ran tools on my laptop. The cloud machine received the relevant context and generated a reply.</figcaption>
 </figure>
-<p>The first time I asked the final model a question, the request took about 139 seconds. Only about 12.5 seconds went on generating the 128 tokens of the answer. Starting from cold and reading the prompt accounted for much of the wait. Two minutes feels rather different when you're sitting there with your editor open.</p>
-<details class="post-capsule post-capsule-details">
-<summary><span class="post-capsule-label">Under the bonnet</span> Which models and hardware did I try?</summary>
-<div class="post-capsule-details-body"><p>I started with Qwen2.5-Coder 7B on an NVIDIA L4 with 24 GB of video memory and moved up to Qwen3.8 27B on the same card. I ended up with Qwen4 35B A3B, compressed using Q4_K_M quantisation, on a fractional RTX PRO 6000 Blackwell with 48 GB. Ollama reported the whole model on the GPU, 22.24 GB allocated and a 32,768-token context window.</p>
-<p>Artifact Registry stored the images and IAM controlled access. The cloud API rejected the fractional GPU configuration in the Netherlands. I got it running in Iowa after working through GPU compatibility, just-in-time compilation issues and rate limits.</p></div>
-</details>
+<h3>Three models, two graphics cards</h3>
+<p>I started with <strong>Qwen2.5-Coder 7B</strong>, a coding model with about seven billion parameters, on an NVIDIA L4 with 24 GB of memory. At that stage the question was simply whether I could get a privately hosted model answering requests from my editor.</p>
+<p>Next came <strong>Qwen3.8 27B</strong>. I kept the L4 and changed the model. That gave me a chance to try a much larger model on the hardware I already had running.</p>
+<p>For the final attempt I changed both. I ran <strong>Qwen4 35B A3B</strong> on half an NVIDIA RTX PRO 6000 Blackwell, which gave me 48 GB of GPU memory. I used a version that stores the weights in fewer bits so they take up less space. This was the model I took through the coding experiment below.</p>
 
+<h3>How did I end up in Iowa?</h3>
+<p>I tried the Netherlands first. I was asking Cloud Run for half a Blackwell GPU, and its deployment API rejected that configuration there. I tried Iowa because it was another region offering that hardware. There the deployment went through. Google's Cloud Run documentation lists fractional Blackwell GPUs in both places. I could establish which request worked, but never pinned down why the Dutch one was refused.</p>
+<p>Getting the machine was only half the job. The L4 and Blackwell are different generations of chip. The software inside my container had to be able to give the new GPU instructions it understood. This was where I ran into just-in-time compilation, something I'd rarely had to think about when using a hosted coding assistant.</p>
+<details class="post-capsule post-capsule-details">
+<summary><span class="post-capsule-label">Under the bonnet</span> What was the GPU trying to compile?</summary>
+<div class="post-capsule-details-body"><p>The weights are data. Separate bits of software tell the chip how to do the maths with them. Those instructions can arrive already compiled for a compatible GPU, or in an intermediate form NVIDIA calls PTX. In the latter case the driver translates them for the actual chip when they're needed. That's the “just in time” bit. If that translation fails, a model can fit comfortably in memory and still be unable to generate a single word.</p>
+<p>Rate limits were a different kind of interruption. A service limits how many requests it will accept in a given period. Retrying immediately can use up another attempt without telling you anything new about whether the GPU software works. Between those waits and the time to build a fresh container image, trying one small change could take rather longer than making it.</p></div>
+</details>
+<p>Eventually Ollama reported the model fully on the GPU, with 22.24 GB allocated and room for 32,768 tokens of context. My first request took about 139 seconds, including loading the model and reading the prompt. Generating the 128 tokens of the answer took about 12.5 seconds. Two minutes feels rather different when you're sitting there with your editor open.</p>
 <h2 id="agent">Had I picked a model that couldn't do the job?</h2>
-<p>At first I thought I had. I was using Continue inside VS Code. I'd watch the model read a file, try a path that didn't exist, then go back and read the first file again. Sometimes it printed the instruction to open a file right there in the chat. I could see exactly what it wanted to do. I was still waiting for it to open the file.</p>
+<p>At first I thought I had. I was using Continue, an extension for the VS Code editor that lets you connect a model of your choice and give it tools to work on the files in your project. I'd watch the model read a file, try a path that didn't exist, then go back and read the first file again. Sometimes it printed the instruction to open a file right there in the chat. I could see exactly what it wanted to do. I was still waiting for it to open the file.</p>
 <p>Before renting any more hardware, I tried a different agent, OpenCode. Same Qwen4 model, same GPU, same repository. This time I got a detailed implementation plan. Better still, I could ask for a change to the plan and the requirements we'd already discussed were still there in the revision.</p>
 <p>In July I wrote about <a href="/blog/how_ai_agents_actually_work">what happens when an AI agent uses a tool</a>. This made it tangible for me. When the model asks to read a file, something has to recognise that request, open the right file and put the result back into the conversation. That surrounding software also decides what to keep when the conversation gets too long. I'd been judging the model on a job the two of them do together.</p>
 <p>The sessions weren't identical, so I wouldn't use them to rank the two agents. They changed my diagnosis, though. A model I'd almost written off could work its way around my code. I wanted to see how far it would get.</p>
 
 <h2 id="work">What would count as a day's useful work?</h2>
-<p>I asked it to add a fourth interactive experiment to this site. An administrator should be able to send the private model a prompt and watch the answer arrive. There was a deliberately ordinary business rule attached. The whole site had an allowance of ten requests a day. If I closed my browser halfway through an answer, I wanted the paid work to stop.</p>
-<p>This is the sort of thing I value in a frontier coding agent. Producing the first version helps. Being able to hand over a change, discuss the awkward cases and get back something I can review without explaining the brief all over again helps rather more.</p>
+<p>I asked the model to add an interactive LLM experiment to this site. A visitor would type a question and watch my private model answer a few words at a time. While I was testing it, only an administrator would have access. There was a deliberately ordinary business rule attached. The whole site had an allowance of ten requests a day. If I closed my browser halfway through an answer, I wanted the paid work to stop.</p>
+<p>Here's the standard I had in mind from using Codex. If I asked for a change to the way the answer appeared on screen, would the agent remember that the ten-request limit still applied? I wanted to spend my time reviewing its decisions. Having to read back through the conversation to remind it of mine would eat into the time I'd hoped to save.</p>
 <p>With OpenCode, Qwen4 finished the implementation. The final build session took 20 minutes and 13 seconds and included 14 new automated tests. That clock started after planning and troubleshooting. Even during the build I had to steer it out of repeated exploration as earlier parts of our conversation were condensed.</p>
 <p>I asked Codex to give the result a read-only review. It compiled, and 660 tests passed without calling the live model. Yet the code could fall back to counting requests separately on each copy of the website. Two copies could each believe they were within budget while the site as a whole exceeded its allowance. That's quite a finding in a feature I'd built to see whether I could save money.</p>
 <p>I left the feature switched off. I would review code from Codex too, and I didn't give both agents an identical timed assignment. What I could judge was my own experience of getting this particular change to a point where I understood what it still needed.</p>
@@ -68,12 +75,11 @@
 </tbody></table></div>
 
 <h2 id="money">So what would I actually be paying for?</h2>
-<p>I had £20 in mind as my Cloud Run spending cap. I don't have a settled bill that tells me what a typical month would cost. I'd need to count startup and billable idle time, builds and image storage, as well as the time the GPU spent producing answers. Each time the agent explored the same files or summarised the conversation, there was more text for the model to process.</p>
-<p>Then there's my time. I enjoyed finding out why a GPU configuration would run in Iowa after being rejected in the Netherlands. If I'd been trying to finish a change for a colleague that afternoon, I'd have felt differently about the very same hour. Even a cloud bill inside my target wouldn't settle whether the trade was worthwhile.</p>
+<p>The experiment cost me about <strong>£7</strong>. I'd had £20 in mind as my Cloud Run spending cap. Seven pounds felt reasonable for what I learned, but I only measured this experiment. To work out what a normal working month would cost, I'd need to count startup and billable idle time, builds and image storage, as well as the time the GPU spent producing answers. Each time the agent explored the same files or summarised the conversation, there was more text for the model to process.</p>
+<p>Then there's my time. I enjoyed getting the model running in Iowa and figuring out how to tell whether it was actually using the GPU. If I'd been trying to finish a change for a colleague that afternoon, I'd have felt differently about the very same hour. Even a cloud bill inside my target wouldn't settle whether the trade was worthwhile.</p>
 
 <h2>Would I do it again?</h2>
 <p>As a way to learn, yes. I now know how to get a privately hosted model from a set of weights to a tool I can use in my editor. I also know what I'd try first if a model kept getting lost in a repository. Changing the software around it taught me more than moving up a GPU would have told me.</p>
 <p>As a replacement for Codex, my answer is no. I didn't demonstrate a saving, I still had to spend time operating the service, and I don't have a use for a generic chatbot on this site that justifies keeping it running. I'll delete the experimental work, shut down the infrastructure and go back to Codex for my day-to-day development. I had fun finding out enough to make that call.</p>
 </body>
 </html>
-
