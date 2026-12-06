@@ -1263,7 +1263,7 @@ body.route-blog .blog-post {
 }
 
 body.route-blog-index .blog-post-cover-link {
-    display: none;
+    display: block;
 }
 
 body.route-blog-index .blog-post-content-shell:has(.blog-post-cover-link) {

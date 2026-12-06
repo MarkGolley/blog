@@ -27,6 +27,14 @@ public sealed partial class PlaywrightE2ETests
         await Assertions.Expect(cover).ToBeVisibleAsync();
         Assert.True(await cover.EvaluateAsync<bool>("img => img.decode().then(() => img.naturalWidth > 0)"));
 
+        await Assertions.Expect(cover).ToHaveAttributeAsync("src", "/images/blog/self-hosted-agent.jpg");
+
+        var archiveCover = page.Locator(".blog-post:not(.pinned-blog-post) img[src$='agent-learning-log.webp']");
+        await Assertions.Expect(archiveCover).ToBeVisibleAsync();
+        await archiveCover.ScrollIntoViewIfNeededAsync();
+        Assert.True(await archiveCover.EvaluateAsync<bool>("img => img.decode().then(() => img.naturalWidth > 0)"));
+        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+
         foreach (var imageName in new[] { "agent-policy-check.webp", "orleans-grain-mailbox.webp" })
         {
             var thumbnail = page.Locator($".pinned-blog-post:not(.blog-post-lead) img[src$='{imageName}']");
