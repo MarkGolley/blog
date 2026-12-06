@@ -1,6 +1,6 @@
 ﻿<!-- PublishedDate: 2026-12-06 -->
 <!-- Title: Could I Save Money by Hosting My Own AI Coding Agent? -->
-<!-- Summary: Could £20 to £30 a month buy me the kind of coding help I get from Codex? I rented a GPU and gave an open model a real job on this site. -->
+<!-- Summary: Could a £20 monthly hosting budget buy me the kind of coding help I get from Codex, on my own schedule? I rented a GPU and gave an open model a real job on this site. -->
 <!-- Tags: AI, Agentic AI, Software Engineering, Developer Productivity -->
 <!-- CoverImage: /images/blog/self-hosted-agent.jpg -->
 <!DOCTYPE html>
@@ -12,8 +12,8 @@
     <link rel="stylesheet" href="/css/blogs.css">
 </head>
 <body>
-<p>Every time I run through my AI allowance halfway through a job, I find myself wondering what it would cost to run the model myself. I already pay for the convenience of having someone else look after it. How much of that convenience do I actually need?</p>
-<p>I gave myself a budget of £20 to £30 a month and picked a job in the code behind this website. I wanted to answer two questions. Could hosting my own language model save me money? And when I sat down to write software, would I reach for it as readily as I reach for Codex?</p>
+<p>It's annoying to hit my Codex usage limit halfway through a job. On ChatGPT Plus I can use up the allowance for a five-hour window well before those five hours are up. By the time it resets, the afternoon I had free to code might be gone. What I wanted was the freedom to sit down when I had the time and keep going while the problem was fresh in my head.</p>
+<p>I set myself a £20 monthly Cloud Run cap and picked a job in the code behind this website. I wanted to answer two questions. Could hosting my own language model save me money? And when I sat down to write software, would I reach for it as readily as I reach for Codex?</p>
 <p><strong>Spoiler:</strong> I'm going back to Codex. I haven't established a monthly saving, and I wouldn't choose this setup for my everyday development work. What surprised me was how close I came to making that decision for the wrong reason.</p>
 
 <nav class="post-jump-nav" aria-label="Article sections">
@@ -25,6 +25,7 @@
 
 <h2 id="hosting">Could I rent the computer only when I needed it?</h2>
 <p>The appeal was simple. I don't write code around the clock. If I could rent a powerful graphics processor, use it for a session and let it shut down afterwards, perhaps I could afford a better model than I'd expected.</p>
+<p>Why couldn't I just rent a GPU and put GPT-6.2 Astra on it? My subscription gives me access to a model OpenAI runs. Calling Astra through an API would still send the work to their machines. To run the calculations on mine, I needed the model files themselves. Qwen had downloadable weights, so I could choose the hardware and decide when to switch it on.</p>
 <p>I learned to package a model with Ollama, the software that runs it, and put the pair on Google Cloud Run. My laptop could ask it questions privately. Google would start one machine when needed and let it scale back to zero. The largest files in that package held the model weights. These are the numbers the model learned during training. It uses them in the calculations that predict each next piece of text. A GPU can do many of those calculations at once. Loading the weights into its own memory keeps them close to the processor as it generates each word. Bundling them with Ollama saved a separate download at startup, though they still had to be loaded into GPU memory.</p>
 <figure class="post-diagram post-diagram-loop">
 <div class="diagram-step-chain"><span>Agent on my laptop</span><span>Identity check</span><span>Model on a rented GPU</span></div>
@@ -35,6 +36,8 @@
 <p>Next came <strong>Qwen3.8 27B</strong>. I kept the L4 and changed the model. That gave me a chance to try a much larger model on the hardware I already had running.</p>
 <p>For the final attempt I changed both. I ran <strong>Qwen4 35B A3B</strong> on half an NVIDIA RTX PRO 6000 Blackwell, which gave me 48 GB of GPU memory. I used a version that stores the weights in fewer bits so they take up less space. This was the model I took through the coding experiment below.</p>
 
+<p>How big is that compared with Astra? The Qwen names tell me the three models had roughly 7, 27 and 35 billion parameters. OpenAI's specification for Astra doesn't give a parameter count, so I can't put an equivalent number beside it. One difference I could measure was how much text each could work with at once. My final setup had room for 32,768 tokens, while OpenAI lists 1,050,000 for Astra through its API. That matters when the agent is trying to keep a brief, several files and a conversation in view. <a href='https://developers.openai.com/api/docs/models/gpt-6.2-astra?site_locale=en'>Astra model specifications</a>.</p>
+
 <h3>How did I end up in Iowa?</h3>
 <p>I tried the Netherlands first. I was asking Cloud Run for half a Blackwell GPU, and its deployment API rejected that configuration there. I tried Iowa because it was another region offering that hardware. There the deployment went through. Google's Cloud Run documentation lists fractional Blackwell GPUs in both places. I could establish which request worked, but never pinned down why the Dutch one was refused.</p>
 <p>Getting the machine was only half the job. The L4 and Blackwell are different generations of chip. The software inside my container had to be able to give the new GPU instructions it understood. This was where I ran into just-in-time compilation, something I'd rarely had to think about when using a hosted coding assistant.</p>
@@ -43,7 +46,7 @@
 <div class="post-capsule-details-body"><p>The weights are data. Separate bits of software tell the chip how to do the maths with them. Those instructions can arrive already compiled for a compatible GPU, or in an intermediate form NVIDIA calls PTX. In the latter case the driver translates them for the actual chip when they're needed. That's the “just in time” bit. If that translation fails, a model can fit comfortably in memory and still be unable to generate a single word.</p>
 <p>Rate limits were a different kind of interruption. A service limits how many requests it will accept in a given period. Retrying immediately can use up another attempt without telling you anything new about whether the GPU software works. Between those waits and the time to build a fresh container image, trying one small change could take rather longer than making it.</p></div>
 </details>
-<p>Eventually Ollama reported the model fully on the GPU, with 22.24 GB allocated and room for 32,768 tokens of context. My first request took about 139 seconds, including loading the model and reading the prompt. Generating the 128 tokens of the answer took about 12.5 seconds. Two minutes feels rather different when you're sitting there with your editor open.</p>
+<p>Eventually Ollama reported the model fully on the GPU, with 22.24 GB allocated and room for 32,768 tokens of context. My first request took about 139 seconds, including loading the model and reading the prompt. Generating the 128 tokens of the answer took about 12.5 seconds. With my editor open, waiting more than two minutes for one short answer felt painfully slow.</p>
 <h2 id="agent">Had I picked a model that couldn't do the job?</h2>
 <p>At first I thought I had. I was using Continue, an extension for the VS Code editor that lets you connect a model of your choice and give it tools to work on the files in your project. I'd watch the model read a file, try a path that didn't exist, then go back and read the first file again. Sometimes it printed the instruction to open a file right there in the chat. I could see exactly what it wanted to do. I was still waiting for it to open the file.</p>
 <p>Before renting any more hardware, I tried a different agent, OpenCode. Same Qwen4 model, same GPU, same repository. This time I got a detailed implementation plan. Better still, I could ask for a change to the plan and the requirements we'd already discussed were still there in the revision.</p>
@@ -51,31 +54,14 @@
 <p>The sessions weren't identical, so I wouldn't use them to rank the two agents. They changed my diagnosis, though. A model I'd almost written off could work its way around my code. I wanted to see how far it would get.</p>
 
 <h2 id="work">What would count as a day's useful work?</h2>
-<p>I asked the model to add an interactive LLM experiment to this site. A visitor would type a question and watch my private model answer a few words at a time. While I was testing it, only an administrator would have access. There was a deliberately ordinary business rule attached. The whole site had an allowance of ten requests a day. If I closed my browser halfway through an answer, I wanted the paid work to stop.</p>
+<p>I asked the model to add an interactive LLM experiment to this site. A visitor would type a question and watch my private model answer a few words at a time. The whole site had an allowance of ten requests a day. If I closed my browser halfway through an answer, I wanted the paid work to stop.</p>
 <p>Here's the standard I had in mind from using Codex. If I asked for a change to the way the answer appeared on screen, would the agent remember that the ten-request limit still applied? I wanted to spend my time reviewing its decisions. Having to read back through the conversation to remind it of mine would eat into the time I'd hoped to save.</p>
-<p>With OpenCode, Qwen4 finished the implementation. The final build session took 20 minutes and 13 seconds and included 14 new automated tests. That clock started after planning and troubleshooting. Even during the build I had to steer it out of repeated exploration as earlier parts of our conversation were condensed.</p>
-<p>I asked Codex to give the result a read-only review. It compiled, and 660 tests passed without calling the live model. Yet the code could fall back to counting requests separately on each copy of the website. Two copies could each believe they were within budget while the site as a whole exceeded its allowance. That's quite a finding in a feature I'd built to see whether I could save money.</p>
-<p>I left the feature switched off. I would review code from Codex too, and I didn't give both agents an identical timed assignment. What I could judge was my own experience of getting this particular change to a point where I understood what it still needed.</p>
-<details class="post-capsule post-capsule-details">
-    <summary><span class="post-capsule-label">Build session</span> Open the brief and recorded result</summary>
-    <div class="post-capsule-details-body">
-    <ul><li>Keep access administrator-only and the feature flag off by default. Use a Google Cloud OIDC identity token so the website can identify itself to the private service.</li>
-    <li>Stream the reply from the server using server-sent events (SSE), support cancellation and enforce a 600-second timeout.</li>
-    <li>Coordinate concurrent requests through Firestore. Share a daily quota of ten requests across all instances, rate-limit requests and cap output tokens.</li>
-    <li>Leave out health probes and warm-up calls that would wake the GPU. Include automated tests and deployment notes.</li></ul>
-    <p>The final OpenCode Build session took 20 minutes and 13 seconds. It added or modified 16 files and reported 14 new automated tests. The timer excludes the earlier planning and troubleshooting.</p></div>
-</details>
-<div class="replay-table-wrap" role="region" aria-label="Build and independent review results" tabindex="0">
-<table><caption>What I knew after each check</caption>
-<thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
-<tbody>
-<tr><th scope="row">OpenCode build report</th><td>551 checks passed, zero reported failures.</td></tr>
-<tr><th scope="row">Codex read-only verification</th><td>Compilation confirmed. 660 tests passed, excluding live inference.</td></tr>
-<tr><th scope="row">Codex independent review</th><td>0 critical, 3 high, 6 medium and 3 low findings.</td></tr>
-</tbody></table></div>
+<p>Qwen4 finished the implementation with some steering from me. I then asked GPT-6.2 Astra in Codex to review the code without changing it. Its assessment was that the way the site identified itself to my private model made sense, but I couldn't yet rely on the safeguards in production.</p>
+<p>One finding summed it up for me. If two copies of the website were running, each could fall back to counting its own requests. Both could think they were under ten while my GPU bill kept climbing. Astra also found gaps in how long a streamed answer could keep running. Whether closing the browser really stopped the paid work still needed a live test. I left the feature switched off.</p>
 
-<h2 id="money">So what would I actually be paying for?</h2>
-<p>The experiment cost me about <strong>£7</strong>. I'd had £20 in mind as my Cloud Run spending cap. Seven pounds felt reasonable for what I learned, but I only measured this experiment. To work out what a normal working month would cost, I'd need to count startup and billable idle time, builds and image storage, as well as the time the GPU spent producing answers. Each time the agent explored the same files or summarised the conversation, there was more text for the model to process.</p>
+<h2 id="money">What did six hours cost me?</h2>
+<p>About <strong>£7 for roughly six hours of experimenting</strong>. As an afternoon spent learning how to host a model, I was happy with that. As a replacement for Codex, the sums looked poor. Three afternoons like that would come to about £21. There went my entire £20 monthly hosting budget.</p>
+<p>Those six hours included setup, builds, cold starts and troubleshooting, so I wouldn't treat £7 as the price of every future session. But I'd started this because I wanted more freedom to code when it suited me. With that budget I'd already be wondering whether I could afford to sit down for a third afternoon. For the way I work, that settled it.</p>
 <p>Then there's my time. I enjoyed getting the model running in Iowa and figuring out how to tell whether it was actually using the GPU. If I'd been trying to finish a change for a colleague that afternoon, I'd have felt differently about the very same hour. Even a cloud bill inside my target wouldn't settle whether the trade was worthwhile.</p>
 
 <h2>Would I do it again?</h2>
