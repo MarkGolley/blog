@@ -113,14 +113,15 @@ public partial class BlogIntegrationTests
     }
 
     [Fact]
-    public void BlogService_UsesOnlyExplicitCoverMetadata()
+    public void BlogService_ProvidesCoverArtForEveryPublishedArticle()
     {
         var posts = _factory.Services.GetRequiredService<BlogService>().GetAllPosts().ToList();
         var explicitCover = posts.Single(post => post.Id.Equals("How_AI_Agents_Actually_Work", StringComparison.OrdinalIgnoreCase));
         var piHole = posts.Single(post => post.Id.Equals("Setting_Up_A_Pi_Hole", StringComparison.OrdinalIgnoreCase));
 
         Assert.Equal("/images/blog/ai-agent-workflow-cover.svg", explicitCover.CoverImageUrl);
-        Assert.Empty(piHole.CoverImageUrl);
+        Assert.Equal("/BlogStorage/PostsImages/pi-dashboard.png", piHole.CoverImageUrl);
+        Assert.All(posts, post => Assert.False(string.IsNullOrWhiteSpace(post.CoverImageUrl), post.Id));
     }
 
     [Fact]
