@@ -32,6 +32,9 @@ public sealed partial class PlaywrightE2ETests
         await AssertThemeColourAsync(page, ".aislepilot-head-menu-trigger", "--ap-refresh-primary");
         await AssertThemeColourAsync(page, "button[type='submit']:has-text('Generate weekly plan')", "--ap-refresh-primary");
         await page.Locator("[data-head-menu] > summary").ClickAsync();
+        var panel = await page.Locator(".aislepilot-head-menu-panel").BoundingBoxAsync();
+        Assert.NotNull(panel);
+        Assert.InRange(panel.X, 0, width - panel.Width);
         await AssertThemeColourAsync(page, ".aislepilot-head-menu-panel", "--ap-refresh-surface");
         await page.Locator("[data-head-menu] > summary").ClickAsync();
         var people = page.Locator("#aislepilot-household-size");

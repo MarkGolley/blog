@@ -403,6 +403,8 @@ box-shadow: none;
 :root[data-theme] .aislepilot-app .aislepilot-head-menu-trigger { border-radius: 8px; }
 :root[data-theme] .aislepilot-app .aislepilot-head-menu-panel {
 z-index: 160;
+left: 0;
+right: auto;
 width: min(25rem, calc(100vw - 1.5rem));
 padding: 0;
 gap: 0;
@@ -435,7 +437,6 @@ overflow-x: hidden;
 @media (max-width: 600px) {
 .aislepilot-app .aislepilot-head-menu { right: .42rem; left: .42rem; }
 .aislepilot-app .aislepilot-head-menu-trigger { display: flex; margin-left: auto; }
-:root[data-theme] .aislepilot-app .aislepilot-head-menu-panel { right: auto; left: 0; }
 }
 :root[data-theme] .aislepilot-app .aislepilot-collapsible > summary::after {
 border-color: var(--ap-refresh-text-muted);
