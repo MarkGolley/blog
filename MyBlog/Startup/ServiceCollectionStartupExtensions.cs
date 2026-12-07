@@ -195,6 +195,19 @@ internal static class ServiceCollectionStartupExtensions
         {
             client.Timeout = TimeSpan.FromSeconds(12);
         });
+        builder.Services.AddSingleton(sp =>
+            OllamaChatServiceSettings.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
+        builder.Services.AddSingleton<IOllamaChatIdentityTokenProvider, OllamaChatIdentityTokenProvider>();
+        builder.Services.AddSingleton(sp => new OllamaChatQuotaStore(
+            sp.GetRequiredService<OllamaChatServiceSettings>(),
+            sp.GetRequiredService<ILogger<OllamaChatQuotaStore>>(),
+            sp.GetService<Google.Cloud.Firestore.FirestoreDb>(), builder.Environment.IsDevelopment()));
+        // The chat action enforces its end-to-end timeout via a linked CancellationToken,
+        // so the HttpClient timeout must be disabled or it would abort long streams first.
+        builder.Services.AddHttpClient<OllamaChatService>(client =>
+        {
+            client.Timeout = Timeout.InfiniteTimeSpan;
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         builder.Services.AddHttpClient<DailyCodingCapsuleService>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(15);

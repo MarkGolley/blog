@@ -6,14 +6,9 @@ using System.Security.Claims;
 
 namespace MyBlog.Controllers;
 
-public class AdminController : Controller
+public class AdminController(IConfiguration configuration, CommentService commentService) : Controller
 {
-    private readonly CommentService _commentService;
-
-    public AdminController(CommentService commentService)
-    {
-        _commentService = commentService;
-    }
+    private readonly CommentService _commentService = commentService;
 
     [HttpGet]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -27,11 +22,12 @@ public class AdminController : Controller
     public async Task<IActionResult> Login(string username, string password)
     {
         // Simple check - in production, use proper auth
-        var adminUsername = Environment.GetEnvironmentVariable("ADMIN_USERNAME") ?? "admin";
-        var adminPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD") ?? "password";
+        var adminUsername = configuration["ADMIN_USERNAME"];
+        var adminPassword = configuration["ADMIN_PASSWORD"];
         var normalizedUsername = username?.Trim() ?? string.Empty;
 
-        if (string.Equals(normalizedUsername, adminUsername, StringComparison.OrdinalIgnoreCase) &&
+        if (!string.IsNullOrWhiteSpace(adminUsername) && !string.IsNullOrWhiteSpace(adminPassword) &&
+            string.Equals(normalizedUsername, adminUsername, StringComparison.OrdinalIgnoreCase) &&
             password == adminPassword)
         {
             MyBlogTelemetry.RecordAuthEvent("admin_login_success", true);
