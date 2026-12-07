@@ -350,3 +350,74 @@ Suggested scheduler setup:
 3. Include header `X-Admin-Key: <warmup-key>`.
 4. Keep `maxMealsToGenerate` at `1` or `2` to avoid bursty AI usage.
 5. Alert on non-2xx responses.
+
+## Self-Hosted Ollama Chat (Admin Experiment)
+
+Purpose:
+
+- Streaming chat with a privately hosted Qwen4 model on Cloud Run, exposed to administrators only
+  on the AI Experiments page. The feature is disabled by default.
+
+Architecture:
+
+- Browser → `POST /ai-experiments/chat` (SSE passthrough, admin-only) → Ollama
+  `/api/chat` (`stream: true`) on `https://ai-lab-inference-210076298358.us-central1.run.app`.
+- Authentication to the Ollama service uses audience-specific OIDC ID tokens minted by the website's
+  service account (audience = the Ollama Cloud Run service URL). No long-lived API keys.
+
+Cost controls:
+
+- Max one concurrent inference request across all website instances (Firestore lease document
+  `ollamaChatLease/global`; in-memory fallback is restricted to Development).
+- Daily quota of 10 requests (Firestore document `ollamaChatQuota/day-yyyyMMdd`); failed requests
+  are not refunded.
+- Fixed-window rate limiting per client (`OllamaChat:RateLimitPermitLimit`, default 20/hour).
+- No health checks or warm-up pings against the Ollama service — a cold GPU start is never triggered
+  in the background.
+
+One-time IAM prerequisite (before enabling the flag). Grant the website's Cloud Run service account
+`roles/run.invoker` on the Ollama service. Adjust the project/region/service names to the project
+that actually hosts the Ollama service (the Ollama endpoint's project number is `210076298358`):
+
+```powershell
+# Which identity does the website run as?
+gcloud run services describe <site-service> --region=europe-west2 --project=my-blog-website-470819 `
+  --format="value(spec.template.spec.serviceAccountName)"
+
+# Grant that identity invoker on the Ollama service:
+gcloud run services add-iam-policy-binding <ollama-service> `
+  --region=us-central1 `
+  --project=<project-hosting-ollama> `
+  --member="serviceAccount:<site-service-account>" `
+  --role="roles/run.invoker"
+```
+
+If the two Cloud Run services share the same GCP project, the member is simply
+`serviceAccount:<project-number>-compute@developer.gserviceaccount.com` (or whatever custom identity
+the site uses). No infra changes are made by this repository; the grant is a manual one-time step.
+
+Offline verification: with a local Firestore emulator running, set `FIRESTORE_EMULATOR_HOST` to its loopback host and port and run `dotnet test MyBlog.Tests --filter FullyQualifiedName~OllamaChat`. The emulator test uses emulator-only credentials and a unique synthetic project. Without that variable the emulator case is skipped. The HTTP tests use stub inference responses.
+
+Enabling the feature:
+
+1. Grant the IAM role above (the site service account needs `roles/run.invoker` on the Ollama service).
+2. Deploy with `.\Deployment\deploy.ps1 -EnableOllamaChat` (optionally `-OllamaChatEndpoint` /
+   `-OllamaChatModel` overrides), or set the environment variables directly on the service:
+   - `OllamaChat__EnableOllamaChat=true`
+   - `OllamaChat__Endpoint=https://ai-lab-inference-210076298358.us-central1.run.app` (no trailing slash)
+   - `OllamaChat__Model=<model tag>`
+3. Configure both administrator credentials (`ADMIN_USERNAME` and `ADMIN_PASSWORD`). Sign in as an administrator; the "Self-hosted model chat" lab appears on `/ai-experiments`.
+
+Disabling: set `OllamaChat__EnableOllamaChat=false` (or redeploy without `-EnableOllamaChat` after
+clearing the variable). The endpoint then returns 404 and the UI hides the lab.
+
+Rollback: flipping the flag off is sufficient; no schema or data migration is involved. Firestore
+documents accumulate (one quota document per day, one lease document) and can be cleaned up manually.
+
+Known failure modes:
+
+- 401/403 from the Ollama service after the IAM grant usually means the OIDC audience or the service
+  account identity is wrong. The website refreshes its cached ID token once after a 401 automatically.
+- Firestore unreachable → requests are rejected (fail closed) to protect the GPU quota.
+- A crashed instance can leave the lease held; it is reclaimed automatically after
+  the acquiring revision's configured timeout plus 5 minutes. Older documents without expiry use their Firestore update time plus 65 minutes. Drain older revisions before changing timeout settings; old binaries calculate expiry differently.

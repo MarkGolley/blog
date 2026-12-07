@@ -105,10 +105,45 @@
     <div id="lab-remix-results" class="ai-remix-list"></div>
 </section>
 
+@if (User?.IsInRole("Admin") == true && (bool?)ViewBag.OllamaChatEnabled == true)
+{
+    <section aria-labelledby="ollama-chat-lab" class="ai-lab-shell" data-ai-lab-ollama-chat data-reveal>
+        <h2 id="ollama-chat-lab">Self-hosted model chat</h2>
+        <p class="section-intro">
+            Stream a reply from the privately hosted Qwen4 model served by Ollama on Cloud Run.
+            One request runs at a time and the daily quota is limited.
+        </p>
+
+        <div class="ai-lab-controls">
+            <label for="lab-ollama-input">Message</label>
+            <textarea id="lab-ollama-input" rows="4" maxlength="@(ViewBag.OllamaChatMaxInputCharacters)"></textarea>
+            <div class="ai-lab-control-row">
+                <button type="button" id="lab-ollama-send">Send</button>
+                <button type="button" id="lab-ollama-cancel" class="btn btn-secondary" disabled>Cancel</button>
+            </div>
+            <p id="lab-ollama-status" class="policy-note" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="ai-lab-result-grid">
+            <article class="ai-lab-panel">
+                <h3>Assistant reply</h3>
+                <p id="lab-ollama-reply" class="ai-answer-copy"></p>
+                <p id="lab-ollama-usage" class="ai-footnote"></p>
+            </article>
+        </div>
+
+        <div hidden>@Html.AntiForgeryToken()</div>
+    </section>
+}
+
 @section Head {
     <link rel="stylesheet" href="~/css/ai-experiments.css" asp-append-version="true" />
 }
 
 @section Scripts {
     <script src="~/js/ai-experiments.js" asp-append-version="true"></script>
+    @if (User?.IsInRole("Admin") == true && (bool?)ViewBag.OllamaChatEnabled == true)
+    {
+        <script src="~/js/ai-experiments-ollama-chat.js" asp-append-version="true"></script>
+    }
 }

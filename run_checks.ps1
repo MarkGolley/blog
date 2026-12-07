@@ -71,6 +71,10 @@ try {
     if ($Mode -eq "Tests" -or $Mode -eq "PreDeploy") {
         Stop-LocalMyBlogHosts
 
+        Invoke-Step -Name "Testing Ollama chat stream rendering" -Action {
+            & node --test scripts/tests/ollama-chat-stream.test.cjs
+        }
+
         Invoke-Step -Name "Testing deployment version probe" -Action {
             powershell -NoProfile -ExecutionPolicy Bypass -File ".\Deployment\tests\app-version-probe.tests.ps1"
         }

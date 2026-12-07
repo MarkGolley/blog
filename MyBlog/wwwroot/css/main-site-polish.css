@@ -2,14 +2,8 @@
    This stylesheet is intentionally excluded from the AislePilot layout. */
 
 body.main-site {
-    --main-site-canvas: #f3efe7;
     --main-site-surface: var(--panel-strong);
-    background: var(--main-site-canvas);
-}
-
-:root:not([data-theme="dark"]) body.main-site {
-    --panel: #f5efdf;
-    --panel-strong: #faf3e4;
+    background: var(--paper);
 }
 
 body.main-site::before,
@@ -108,8 +102,7 @@ body.main-site .footer-shell {
 }
 
 :root[data-theme="dark"] body.main-site {
-    --main-site-canvas: #0d1522;
-    --main-site-surface: var(--panel-strong);
+    background: #0d1522;
 }
 
 :root[data-theme="dark"] body.main-site .nav-shell,

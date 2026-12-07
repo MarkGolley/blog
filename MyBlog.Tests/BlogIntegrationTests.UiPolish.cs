@@ -53,23 +53,22 @@ public partial class BlogIntegrationTests
         Assert.Contains("Reliable software, explained through real delivery.", html, StringComparison.Ordinal);
         Assert.Contains("/images/me-480.jpg 480w", html, StringComparison.Ordinal);
         Assert.Contains("/images/me-768.jpg 768w", html, StringComparison.Ordinal);
-        Assert.Matches(@"(?s)<img class=""home-story-cover""[^>]+agent-learning-log-720\.webp 719w[^>]+loading=""eager""[^>]+fetchpriority=""high""", html);
+        Assert.Matches(@"(?s)<img class=""home-story-cover""[^>]+self-hosted-agent-card\.webp[^>]+loading=""eager""[^>]+fetchpriority=""high""", html);
     }
 
     [Theory]
-    [InlineData("I use explicit rules and a learning log to ship with AI agents while checking what I can still explain and do myself.")]
+    [InlineData("Could I replace Codex on a £20 monthly hosting budget? I rented a GPU and gave an open model a real job on this site.")]
     [InlineData("How approval prompts, policy checks, and audit logs work together to control what AI agents can do.")]
     [InlineData("See how Orleans uses virtual actors to handle concurrent updates to shared state, with an interactive demo and a C# example.")]
     public async Task FeaturedWriting_ShowsCompleteEditorialSummariesOnHomeAndArchive(string summary)
     {
         using var client = _factory.CreateClient();
-        var encodedSummary = WebUtility.HtmlEncode(summary);
 
         var home = await client.GetStringAsync("/");
         var archive = await client.GetStringAsync("/blog");
 
-        Assert.Contains($">{encodedSummary}</p>", home, StringComparison.Ordinal);
-        Assert.Contains($">{encodedSummary}</p>", archive, StringComparison.Ordinal);
+        Assert.Contains($">{summary}</p>", WebUtility.HtmlDecode(home), StringComparison.Ordinal);
+        Assert.Contains($">{summary}</p>", WebUtility.HtmlDecode(archive), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -114,14 +113,15 @@ public partial class BlogIntegrationTests
     }
 
     [Fact]
-    public void BlogService_UsesOnlyExplicitCoverMetadata()
+    public void BlogService_ProvidesCoverArtForEveryPublishedArticle()
     {
         var posts = _factory.Services.GetRequiredService<BlogService>().GetAllPosts().ToList();
         var explicitCover = posts.Single(post => post.Id.Equals("How_AI_Agents_Actually_Work", StringComparison.OrdinalIgnoreCase));
         var piHole = posts.Single(post => post.Id.Equals("Setting_Up_A_Pi_Hole", StringComparison.OrdinalIgnoreCase));
 
         Assert.Equal("/images/blog/ai-agent-workflow-cover.svg", explicitCover.CoverImageUrl);
-        Assert.Empty(piHole.CoverImageUrl);
+        Assert.Equal("/BlogStorage/PostsImages/pi-dashboard.png", piHole.CoverImageUrl);
+        Assert.All(posts, post => Assert.False(string.IsNullOrWhiteSpace(post.CoverImageUrl), post.Id));
     }
 
     [Fact]

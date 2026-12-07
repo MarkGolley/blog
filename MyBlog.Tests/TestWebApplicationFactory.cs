@@ -37,13 +37,21 @@ public sealed class TestWebApplicationFactory : WebApplicationFactory<Program>
                 ["AislePilot:WarmupAdminKey"] = "integration-aislepilot-key",
                 ["Observability:EnableOtlp"] = "false",
                 ["Observability:LocalRunLogs:Enabled"] = "false",
-                ["OPENAI_API_KEY"] = resolvedOpenAiKey
+                ["ADMIN_USERNAME"] = Environment.GetEnvironmentVariable("ADMIN_USERNAME") ?? "admin",
+                ["ADMIN_PASSWORD"] = Environment.GetEnvironmentVariable("ADMIN_PASSWORD") ?? "password",
+                ["OPENAI_API_KEY"] = resolvedOpenAiKey,
+                // Ollama chat is enabled with a stub endpoint so integration tests can exercise
+                // the SSE pipeline without any real inference or credentials. Tests that need a
+                // different configuration (flag off, tiny quota) use WithWebHostBuilder overrides.
+                ["OllamaChat:EnableOllamaChat"] = "true",
+                ["OllamaChat:Endpoint"] = "https://ollama-stub.invalid",
+                ["Firestore:ProjectId"] = string.Empty
             });
         });
 
-        if (!allowLiveOpenAi)
+        builder.ConfigureServices(services =>
         {
-            builder.ConfigureServices(services =>
+            if (!allowLiveOpenAi)
             {
                 services.AddTransient<AIModerationService>(sp =>
                 {
@@ -55,8 +63,25 @@ public sealed class TestWebApplicationFactory : WebApplicationFactory<Program>
                     };
                     return new AIModerationService(httpClient, configuration, logger);
                 });
+
+            }
+
+            // Replace the OIDC token provider and the Ollama HTTP stack with deterministic
+            // stubs: no Application Default Credentials and no real network calls.
+            services.AddSingleton<IOllamaChatIdentityTokenProvider, StubOllamaChatIdentityTokenProvider>();
+            services.AddTransient<OllamaChatService>(sp =>
+            {
+                var settings = sp.GetRequiredService<OllamaChatServiceSettings>();
+                var tokenProvider = sp.GetRequiredService<IOllamaChatIdentityTokenProvider>();
+                var quotaStore = sp.GetRequiredService<OllamaChatQuotaStore>();
+                var logger = sp.GetRequiredService<ILogger<OllamaChatService>>();
+                var httpClient = new HttpClient(new StubOllamaChatMessageHandler())
+                {
+                    Timeout = Timeout.InfiniteTimeSpan
+                };
+                return new OllamaChatService(httpClient, settings, tokenProvider, quotaStore, logger);
             });
-        }
+        });
     }
 
     private sealed class StubModerationMessageHandler : HttpMessageHandler

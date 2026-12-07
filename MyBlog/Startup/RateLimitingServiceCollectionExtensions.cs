@@ -131,6 +131,22 @@ internal static class RateLimitingServiceCollectionExtensions
                         QueueLimit = 0,
                         AutoReplenishment = true
                     }));
+
+            options.AddPolicy("ollama-chat", httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: GetRateLimitPartitionKey(httpContext),
+                    // Read lazily on first use per partition so configuration sources added after
+                    // service registration (e.g. test overrides) are still honored.
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = Math.Max(1,
+                            configuration.GetValue<int?>("OllamaChat:RateLimitPermitLimit") ?? 20),
+                        Window = TimeSpan.FromMinutes(Math.Max(1,
+                            configuration.GetValue<int?>("OllamaChat:RateLimitWindowMinutes") ?? 60)),
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    }));
         });
 
         return services;

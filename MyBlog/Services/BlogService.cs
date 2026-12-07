@@ -27,7 +27,7 @@ public class BlogService
     private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(2);
     private static readonly string[] FeaturedPostIds =
     [
-        "AI_Agents_Can_Do_The_Work_But_Dont_Skip_The_Learning",
+        "I_Tried_Building_My_Own_AI_Coding_Agent",
         "Why_AI_Permission_Popups_Matter",
         "orleans_the_mystery_revealed",
         "Balancing_Quality_And_Value_Delivery"
@@ -274,6 +274,7 @@ public class BlogService
                          content,
                          summary,
                          coverImageUrl,
+                         ParseMetadataValue(sourceContent, "CardImage"),
                          published,
                          tags,
                          readingTimeMinutes)).ToList();
@@ -301,6 +302,7 @@ public class BlogService
         string content,
         string summary,
         string coverImageUrl,
+        string? cardImageUrl,
         DateTime published,
         List<string> tags,
         int readingTimeMinutes)
@@ -312,6 +314,7 @@ public class BlogService
             Content = content,
             Summary = summary,
             CoverImageUrl = coverImageUrl,
+            CardImageUrl = string.IsNullOrWhiteSpace(cardImageUrl) ? coverImageUrl : NormalizeCoverImageUrl(cardImageUrl),
             DatePosted = published,
             Tags = tags,
             ReadingTimeMinutes = readingTimeMinutes

@@ -105,8 +105,14 @@ body.main-site.route-home main > .home-project-spotlight {
     align-items: center;
     gap: clamp(1rem, 4vw, 2.5rem);
     border: 1px solid var(--line);
-    background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 18%, var(--main-site-surface)), var(--main-site-surface));
+    background: var(--main-site-surface);
     overflow: hidden;
+}
+
+:root:not([data-theme="dark"]) body.main-site.route-home main > .home-project-spotlight {
+    background: transparent;
+    border-width: 1px 0 0;
+    border-radius: 0;
 }
 
 .home-project-image {

@@ -1,0 +1,77 @@
+﻿<!-- PublishedDate: 2026-12-06 -->
+<!-- Title: Could I Save Money by Hosting My Own AI Coding Agent? -->
+<!-- Summary: Could I replace Codex on a £20 monthly hosting budget? I rented a GPU and gave an open model a real job on this site. -->
+<!-- Tags: AI, Agentic AI, Software Engineering, Developer Productivity -->
+<!-- CoverImage: /images/blog/self-hosted-agent.jpg -->
+<!-- CardImage: /images/blog/self-hosted-agent-card.webp -->
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Could I Save Money by Hosting My Own AI Coding Agent?</title>
+    <link rel="stylesheet" href="/css/blogs.css">
+</head>
+<body>
+<p>It's annoying to hit my Codex usage limit halfway through a job. On ChatGPT Plus I can use up the allowance for a five-hour window well before those five hours are up. By the time it resets, the afternoon I had free to code might be gone. What I wanted was the freedom to sit down when I had the time and keep going while the problem was fresh in my head.</p>
+<p>I gave myself a £20 monthly hosting budget and a job in the ASP.NET Core codebase behind this site. Could I get more coding time for my money? And would I trust the work enough to use it? The model would have to find its way around an existing application, change it and leave me something I could review.</p>
+<p><strong>Spoiler:</strong> I'm going back to Codex. But if I'd stopped the first time I watched my model go round in circles, I'd have come away with quite the wrong idea about what it could do.</p>
+
+<nav class="post-jump-nav" aria-label="Article sections">
+<a href="#hosting">Renting the hardware</a>
+<a href="#agent">Changing the agent</a>
+<a href="#work">Reviewing the code</a>
+<a href="#money">Doing the sums</a>
+</nav>
+
+<h2 id="hosting">Could I rent the computer only when I needed it?</h2>
+<p>The appeal was simple. I don't write code around the clock. If I could rent a powerful graphics processor, use it for a session and let it shut down afterwards, perhaps I could afford a better model than I'd expected.</p>
+<h3>Why Qwen? Couldn't I just download Astra?</h3>
+<p>My ChatGPT Plus subscription lets me use GPT-6.2 Astra in Codex. OpenAI runs the model and sends the answer back. An API key would let my own software make that same kind of request, but OpenAI doesn't offer Astra's weights for me to download. Renting a GPU wouldn't change that.</p>
+<p>Qwen gave me a practical starting point. Its Coder family was trained for jobs like writing and repairing code, the weights were available to download, and the 7B version would fit on the card I wanted to try first. I could get a small coding model working end to end, then try a larger one in the same editor. That let me ask a more useful question than which model topped a leaderboard: what could I actually get done on hardware I could afford?</p>
+<p>The weights are the numbers a model learns during training. To generate each piece of an answer, it does a lot of maths with those same numbers. A graphics processor (GPU) can do many of the calculations at once. Keeping the weights in the GPU's own memory saves shuttling them back and forth as the answer unfolds.</p>
+<p>I packaged the weights with Ollama, the software that runs the model, in a container on Google Cloud Run. When I stopped using it, the service could scale down to zero. The next time it started, the weights were already in the container image. That saved a separate download, though Ollama still had to load them into GPU memory.</p>
+<figure class="post-diagram post-diagram-loop">
+<div class="diagram-step-chain"><span>Agent on my laptop</span><span>Identity check</span><span>Model on a rented GPU</span></div>
+<figcaption>The agent opened files and ran tools on my laptop. The cloud machine received the relevant context and generated a reply.</figcaption>
+</figure>
+<h3>Three models, two graphics cards</h3>
+<p>I started with <strong>Qwen2.5-Coder 7B</strong>, a coding model with about seven billion parameters, on an NVIDIA L4 with 24 GB of memory. At that stage the question was simply whether I could get a privately hosted model answering requests from my editor.</p>
+<p>Next came <strong>Qwen3.8 27B</strong>. I kept the L4 and changed the model. That gave me a chance to try a much larger model on the hardware I already had running.</p>
+<p>It was the next model, <strong>Qwen4 35B A3B</strong>, that got me looking at Blackwell. I wanted to see what a larger model could do with a real repository. The weights had to fit on the card alongside the working memory used to keep track of my instructions, the files the agent had read and its reply. Half an NVIDIA RTX PRO 6000 Blackwell gave me 48 GB, twice the memory of my L4, without having to rent a whole card. That headroom was the attraction.</p>
+<p>The 35B refers to roughly 35 billion parameters in total. The A3B means about three billion are active for each token it generates. Different parts of the model can be called on for different tokens, so the full set of weights still matters when choosing a card. I used a version that stored them in fewer bits to keep the memory footprint down.</p>
+
+<h3>How big are we talking?</h3>
+<p>I went from roughly <strong>7 billion to 27 billion to 35 billion parameters</strong>. To put that in hardware terms, storing 35 billion numbers at two bytes each would take about 70 GB just for the weights, before making room for the conversation. My Blackwell allocation was 48 GB. That's why the compressed version mattered. OpenAI doesn't give a parameter count in its Astra specification, so I can't say how many times larger Astra is.</p>
+<p>There is one comparison I can put a number on. My Qwen setup could work with <strong>32,768 tokens</strong> at once. Astra's published API context window is <strong>1,050,000 tokens, about 32 times as much room</strong>. Tokens are the small chunks of text that make up the brief, source files, tool results and reply. In a long coding session, a smaller window means the agent has to choose what to leave out or summarise sooner. That's a difference I could actually see at my keyboard. <a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra?site_locale=en">Astra model specifications</a>.</p>
+
+<h3>How did I end up in Iowa?</h3>
+<p>I tried the Netherlands first. I was asking Cloud Run for half a Blackwell GPU, and its deployment API rejected that configuration there. I tried Iowa because it was another region offering that hardware. There the deployment went through. Google's Cloud Run documentation lists fractional Blackwell GPUs in both places. I could establish which request worked, but never pinned down why the Dutch one was refused.</p>
+<p>Getting the machine was only half the job. The L4 and Blackwell are different generations of chip. The software inside my container had to be able to give the new GPU instructions it understood. This was where I ran into just-in-time compilation, something I'd rarely had to think about when using a hosted coding assistant.</p>
+<details class="post-capsule post-capsule-details">
+<summary><span class="post-capsule-label">Under the bonnet</span> What was the GPU trying to compile?</summary>
+<div class="post-capsule-details-body"><p>The weights are data. Separate bits of software tell the chip how to do the maths with them. Those instructions can arrive already compiled for a compatible GPU, or in an intermediate form NVIDIA calls PTX. In the latter case the driver translates them for the actual chip when they're needed. That's the “just in time” bit. If that translation fails, a model can fit comfortably in memory and still be unable to generate a single word.</p>
+<p>Rate limits were a different kind of interruption. A service limits how many requests it will accept in a given period. Retrying immediately can use up another attempt without telling you anything new about whether the GPU software works. Between those waits and the time to build a fresh container image, trying one small change could take rather longer than making it.</p></div>
+</details>
+<p>Eventually Ollama reported that the whole model was running on the GPU, with 22.24 GB allocated in that session. My first request took about 139 seconds, including loading the model and reading the prompt. Generating the 128 tokens of the answer took about 12.5 seconds. With my editor open, waiting more than two minutes for one short answer felt painfully slow.</p>
+<h2 id="agent">Had I picked a model that couldn't do the job?</h2>
+<p>The job I gave it was to add an interactive LLM experiment to this site. A visitor would type a question and watch my private model answer a few words at a time. I wanted a limit of ten requests a day across the whole site, and closing the browser should stop the paid work. That gave me something concrete to look for as the agent read the code and drew up a plan.</p>
+<p>I started with Continue, an extension for the VS Code editor that lets you connect a model of your choice and give it tools to work on the files in your project. I'd watch the model read a file, try a path that didn't exist, then go back and read the first file again. Sometimes it printed the instruction to open a file right there in the chat. I could see exactly what it wanted to do. I was still waiting for it to open the file.</p>
+<p>Before renting any more hardware, I tried a different agent, OpenCode. Same Qwen4 model, same GPU, same repository. This time I got a detailed implementation plan. Better still, I could ask for a change to the plan and the requirements we'd already discussed were still there in the revision.</p>
+<p>In July I wrote about <a href="/blog/how_ai_agents_actually_work">what happens when an AI agent uses a tool</a>. This made it tangible for me. When the model asks to read a file, something has to recognise that request, open the right file and put the result back into the conversation. That surrounding software also decides what to keep when the conversation gets too long. I'd been judging the model on a job the two of them do together.</p>
+<p>The sessions weren't identical, so I wouldn't use them to rank the two agents. They changed my diagnosis, though. A model I'd almost written off could work its way around my code. I wanted to see how far it would get.</p>
+
+<h2 id="work">Would I switch on what it built?</h2>
+<p>Qwen4 finished the implementation using OpenCode. I still had to steer it away from files it had already explored when the conversation got long. I then asked GPT-6.2 Astra in Codex to review the changes without editing them. Its assessment was that the way the site identified itself to my private model made sense, but I couldn't yet rely on the safeguards in production.</p>
+<p>One finding summed it up for me. If two copies of the website were running, each could fall back to counting its own requests. Six requests on each copy would look fine to both counters. I'd have paid for twelve. Astra also found gaps in how long a streamed answer could keep running. Whether closing the browser really stopped the paid work still needed a live test. I left the feature switched off.</p>
+
+<h2 id="money">What did six hours cost me?</h2>
+<p>About <strong>£7 for roughly six hours of experimenting</strong>. As an afternoon spent learning how to host a model, I was happy with that. As a replacement for Codex, the sums looked poor. Three afternoons like that would come to about £21. There went my entire £20 monthly hosting budget.</p>
+<p>Those six hours included setup, builds, cold starts and troubleshooting. An ordinary coding session might cost less. Even so, I'd started this because I was fed up with watching a usage meter. With this setup I'd be watching the clock instead.</p>
+<p>There was my time to count, too. I enjoyed getting the model running in Iowa. If a colleague had been waiting for a change to the website that afternoon, I'd have felt differently about the same hours.</p>
+
+<h2>Would I do it again?</h2>
+<p>As a way to learn, yes. I can now take a downloadable model, put it behind a private service and use it from my editor. And the next time a coding agent opens the same file three times, I'll look at what its tools are feeding back before I spend money on a bigger GPU.</p>
+<p>For everyday development, I'm going back to Codex. The five-hour limit still annoys me, but I couldn't make a convincing case for spending my coding afternoons running the alternative. I'll delete the experimental work and shut down the infrastructure. The website can live without a chatbot. I'm glad I built one far enough to find that out.</p>
+</body>
+</html>

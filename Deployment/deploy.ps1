@@ -10,6 +10,9 @@ param(
     [string]$PublicBaseUrl = "",
     [string]$AislePilotPublicBaseUrl = "",
     [string]$ObservabilityPublicDashboardUrl = "",
+    [string]$OllamaChatEndpoint = "",
+    [string]$OllamaChatModel = "",
+    [switch]$EnableOllamaChat,
     [string]$Memory = "256Mi",
     [string]$Cpu = "0.25",
     [int]$Concurrency = 1,
@@ -261,6 +264,16 @@ try {
     }
     if (-not [string]::IsNullOrWhiteSpace($ObservabilityPublicDashboardUrl)) {
         $envVars += "Observability__PublicDashboardUrl=$($ObservabilityPublicDashboardUrl.Trim())"
+    }
+    if (-not [string]::IsNullOrWhiteSpace($OllamaChatEndpoint)) {
+        # Trim the trailing slash so the OIDC audience matches the Cloud Run service URL exactly.
+        $envVars += "OllamaChat__Endpoint=$($OllamaChatEndpoint.Trim().TrimEnd('/'))"
+    }
+    if (-not [string]::IsNullOrWhiteSpace($OllamaChatModel)) {
+        $envVars += "OllamaChat__Model=$($OllamaChatModel.Trim())"
+    }
+    if ($EnableOllamaChat) {
+        $envVars += "OllamaChat__EnableOllamaChat=true"
     }
 
     $envVarsArgument = [string]::Join(",", $envVars)
