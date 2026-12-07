@@ -187,7 +187,7 @@ background: transparent;
 padding: clamp(0.85rem, 2vw, 1.5rem);
 }
 .aislepilot-app .aislepilot-day-meal-title {
-font-family: Georgia, 'Times New Roman', serif;
+font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
 font-size: clamp(1.55rem, 3vw, 2.25rem);
 line-height: 1.12;
 text-wrap: balance;

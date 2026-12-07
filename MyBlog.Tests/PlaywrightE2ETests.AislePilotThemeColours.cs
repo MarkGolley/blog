@@ -21,11 +21,18 @@ public sealed partial class PlaywrightE2ETests
         });
         var page = await context.NewPageAsync();
         await GoToAislePilotSetupAsync(page);
+        await Assertions.Expect(page.Locator("body")).ToHaveCSSAsync("background-color",
+            theme == "dark" ? "rgb(13, 21, 34)" : "rgb(244, 246, 251)");
+        var logo = await page.Locator(".aislepilot-brand-logo").BoundingBoxAsync();
+        var menu = await page.Locator("[data-head-menu] > summary").BoundingBoxAsync();
+        Assert.NotNull(logo);
+        Assert.NotNull(menu);
+        Assert.True(logo.X + logo.Width <= menu.X, "The menu must leave the full wordmark visible.");
         await AssertThemeColourAsync(page, ".aislepilot-slider-field", "--ap-refresh-surface-strong");
         await AssertThemeColourAsync(page, ".aislepilot-head-menu-trigger", "--ap-refresh-primary");
         await AssertThemeColourAsync(page, "button[type='submit']:has-text('Generate weekly plan')", "--ap-refresh-primary");
         await page.Locator("[data-head-menu] > summary").ClickAsync();
-        await AssertThemeColourAsync(page, ".aislepilot-head-menu-panel", "--ap-refresh-surface-strong");
+        await AssertThemeColourAsync(page, ".aislepilot-head-menu-panel", "--ap-refresh-surface");
         await page.Locator("[data-head-menu] > summary").ClickAsync();
         var people = page.Locator("#aislepilot-household-size");
         await people.PressAsync("Home");
