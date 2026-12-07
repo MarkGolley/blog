@@ -274,6 +274,7 @@ public class BlogService
                          content,
                          summary,
                          coverImageUrl,
+                         ParseMetadataValue(sourceContent, "CardImage"),
                          published,
                          tags,
                          readingTimeMinutes)).ToList();
@@ -301,6 +302,7 @@ public class BlogService
         string content,
         string summary,
         string coverImageUrl,
+        string? cardImageUrl,
         DateTime published,
         List<string> tags,
         int readingTimeMinutes)
@@ -312,6 +314,7 @@ public class BlogService
             Content = content,
             Summary = summary,
             CoverImageUrl = coverImageUrl,
+            CardImageUrl = string.IsNullOrWhiteSpace(cardImageUrl) ? coverImageUrl : NormalizeCoverImageUrl(cardImageUrl),
             DatePosted = published,
             Tags = tags,
             ReadingTimeMinutes = readingTimeMinutes

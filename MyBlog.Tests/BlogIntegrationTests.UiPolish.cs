@@ -53,7 +53,7 @@ public partial class BlogIntegrationTests
         Assert.Contains("Reliable software, explained through real delivery.", html, StringComparison.Ordinal);
         Assert.Contains("/images/me-480.jpg 480w", html, StringComparison.Ordinal);
         Assert.Contains("/images/me-768.jpg 768w", html, StringComparison.Ordinal);
-        Assert.Matches(@"(?s)<img class=""home-story-cover""[^>]+self-hosted-agent\.jpg[^>]+loading=""eager""[^>]+fetchpriority=""high""", html);
+        Assert.Matches(@"(?s)<img class=""home-story-cover""[^>]+self-hosted-agent-card\.webp[^>]+loading=""eager""[^>]+fetchpriority=""high""", html);
     }
 
     [Theory]

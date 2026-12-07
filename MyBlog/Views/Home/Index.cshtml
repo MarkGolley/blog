@@ -54,11 +54,7 @@
                 <a class="home-story" asp-controller="Blog" asp-action="Post" asp-route-slug="@post.Id">
                     @if (!string.IsNullOrWhiteSpace(post.CoverImageUrl))
                     {
-                        var coverSources = post.CoverImageUrl == "/images/blog/agent-learning-log.webp"
-                            ? "/images/blog/agent-learning-log-720.webp 719w, /images/blog/agent-learning-log.webp 1279w"
-                            : null;
-                        <img class="home-story-cover" src="@post.CoverImageUrl" srcset="@coverSources"
-                             sizes="@(coverSources is null ? null : "(max-width: 680px) calc(100vw - 2rem), 550px")"
+                        <img class="home-story-cover" src="@post.CardImageUrl"
                              alt="" width="640" height="360" loading="@(isLead ? "eager" : "lazy")"
                              fetchpriority="@(isLead ? "high" : null)" decoding="async" />
                     }
