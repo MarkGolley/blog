@@ -74,6 +74,19 @@ public sealed partial class PlaywrightE2ETests
         await GetAislePilotGenerateButton(page).ClickAsync();
         await page.Locator("#aislepilot-tab-meals").WaitForAsync();
         await AssertThemeColourAsync(page, ".aislepilot-head-primary-action", "--ap-refresh-primary");
+        if (theme == "light")
+        {
+            foreach (var label in new[] { "Refresh plan", "Save week" })
+            {
+                var buttons = page.GetByRole(AriaRole.Button, new() { Name = label, Exact = true, IncludeHidden = true });
+                Assert.True(await buttons.CountAsync() > 0);
+                foreach (var button in await buttons.AllAsync())
+                {
+                    var foreground = await button.EvaluateAsync<string>("el => getComputedStyle(el).color");
+                    await Assertions.Expect(button.Locator("svg")).ToHaveCSSAsync("stroke", foreground);
+                }
+            }
+        }
         var activeMeal = page.Locator("[data-day-meal-panel][aria-hidden='false']").First;
         await AssertThemeColourAsync(page, "[data-day-card-slide][aria-hidden='false'] [data-day-meal-panel][aria-hidden='false'] .aislepilot-meal-primary-action", "--ap-refresh-primary");
         await activeMeal.Locator(".aislepilot-meal-primary-action.is-recipe").ClickAsync();

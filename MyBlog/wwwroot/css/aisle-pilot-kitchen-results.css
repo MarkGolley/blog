@@ -43,6 +43,9 @@ border-color: var(--ap-refresh-border-strong);
 background: var(--ap-refresh-surface-strong);
 color: var(--ap-refresh-accent);
 }
+:root[data-theme="light"] .aislepilot-overview-regenerate-btn.is-secondary .aislepilot-symbol-glyph {
+    color: inherit;
+}
 :root[data-theme] .aislepilot-app .aislepilot-overview-actions-trigger .aislepilot-symbol-glyph {
 border: 0;
 background: transparent;
