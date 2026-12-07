@@ -109,6 +109,12 @@ body.main-site.route-home main > .home-project-spotlight {
     overflow: hidden;
 }
 
+:root:not([data-theme="dark"]) body.main-site.route-home main > .home-project-spotlight {
+    background: transparent;
+    border-width: 1px 0 0;
+    border-radius: 0;
+}
+
 .home-project-image {
     display: block;
     width: 100%;

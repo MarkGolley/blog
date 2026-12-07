@@ -54,7 +54,8 @@ public sealed partial class PlaywrightE2ETests
 
         var spotlight = page.GetByRole(AriaRole.Region, new() { Name = "AislePilot", Exact = true });
         var surface = await page.Locator(".nav-shell").EvaluateAsync<string>("nav => getComputedStyle(nav).backgroundColor");
-        await Assertions.Expect(spotlight).ToHaveCSSAsync("background-color", surface);
+        await Assertions.Expect(spotlight).ToHaveCSSAsync("background-color", theme == ColorScheme.Dark ? surface : "rgba(0, 0, 0, 0)");
+        await Assertions.Expect(spotlight).ToHaveCSSAsync("border-width", theme == ColorScheme.Dark ? "1px" : "1px 0px 0px");
         await Assertions.Expect(spotlight).ToHaveCSSAsync("background-image", "none");
         var screenshot = spotlight.GetByRole(AriaRole.Img);
         await screenshot.ScrollIntoViewIfNeededAsync();
