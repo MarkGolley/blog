@@ -19,18 +19,19 @@ public sealed partial class PlaywrightE2ETests
 
         var toggle = page.Locator(".theme-toggle");
         await Assertions.Expect(toggle).ToBeVisibleAsync();
-        await Assertions.Expect(toggle).Not.ToHaveCSSAsync("background-color", "rgb(255, 255, 255)");
+        await Assertions.Expect(toggle).ToHaveCSSAsync("background-color", "rgb(255, 255, 255)");
         var search = page.Locator(".blog-filter-row input[type='search']");
-        await Assertions.Expect(search).ToHaveCSSAsync("background-color", "rgb(250, 243, 228)");
+        await Assertions.Expect(search).ToHaveCSSAsync("background-color", "rgb(255, 255, 255)");
 
         await page.GotoAsync($"{_appHost.BaseUrl}/projects");
         var secondaryButton = page.Locator(".btn-secondary").First;
-        await Assertions.Expect(secondaryButton).ToHaveCSSAsync("background-color", "rgb(250, 243, 228)");
+        await Assertions.Expect(secondaryButton).ToHaveCSSAsync("background-color", "rgb(255, 255, 255)");
         var details = page.Locator(".case-details > summary").First;
-        await Assertions.Expect(details).ToHaveCSSAsync("background-color", "rgb(250, 243, 228)");
+        await Assertions.Expect(details).ToHaveCSSAsync("background-color", "rgb(255, 255, 255)");
     }
 
     [Theory]
+    [InlineData(390, ColorScheme.Light)]
     [InlineData(390, ColorScheme.Dark)]
     [InlineData(1280, ColorScheme.Dark)]
     [InlineData(1280, ColorScheme.Light)]
@@ -49,6 +50,11 @@ public sealed partial class PlaywrightE2ETests
         {
             await page.GetByRole(AriaRole.Button, new() { Name = "Toggle navigation" }).ClickAsync();
         }
+
+        var menu = page.Locator("#primary-nav");
+        await Assertions.Expect(menu).ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
+        await Assertions.Expect(menu).ToHaveCSSAsync("border-top-width", width < 680 ? "1px" : "0px");
+        await Assertions.Expect(menu).ToHaveCSSAsync("border-left-width", "0px");
 
         var active = page.Locator("#primary-nav a[aria-current='page']");
         await Assertions.Expect(active).ToBeVisibleAsync();
