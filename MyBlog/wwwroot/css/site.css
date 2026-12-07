@@ -2549,10 +2549,8 @@ thead th {
         width: 100%;
         display: none;
         margin-top: 0.35rem;
-        background: rgba(255, 255, 255, 0.88);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 0.45rem;
+        border-top: 1px solid var(--line);
+        padding-top: 0.45rem;
     }
 
     :root[data-theme="dark"] .nav-controls {
@@ -2775,7 +2773,6 @@ thead th {
 :root[data-theme="dark"] .nav-shell,
 :root[data-theme="dark"] .footer-shell,
 :root[data-theme="dark"] .nav-capsule-panel,
-:root[data-theme="dark"] .nav-links,
 :root[data-theme="dark"] .blog-filter-form,
 :root[data-theme="dark"] .blog-post,
 :root[data-theme="dark"] .contact-info,
