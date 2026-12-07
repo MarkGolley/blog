@@ -76,6 +76,7 @@
             : $"{baseUrl}{(ogImagePath.StartsWith("/") ? ogImagePath : "/" + ogImagePath)}";
     }
     <title>@metaTitle</title>
+    <link rel="icon" href="~/favicon.ico" asp-append-version="true" />
     <meta name="description" content="@metaDescription"/>
     <meta name="robots" content="@metaRobots"/>
     <link rel="canonical" href="@canonicalUrl"/>

@@ -14,8 +14,8 @@
     <circle cx="320" cy="360" r="20" fill="#FFFFFF" />
   </g>
 
-  <rect x="170" y="220" width="120" height="12" rx="6" fill="#2ECC71" />
-  <rect x="180" y="250" width="100" height="12" rx="6" fill="#2ECC71" />
+  <rect x="170" y="220" width="120" height="12" rx="6" fill="#FFD08C" />
+  <rect x="180" y="250" width="100" height="12" rx="6" fill="#FFD08C" />
 
   <path d="M260 260 L360 220 L360 300 Z" fill="#E39C41" />
 </svg>

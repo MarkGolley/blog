@@ -382,7 +382,8 @@ body.route-blog .nav-shell {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    background: rgba(255, 255, 255, 0.76);
+    color: var(--ink);
+    background: var(--panel-strong);
     border: 1px solid var(--line);
     border-radius: 12px;
     width: 40px;
@@ -2792,8 +2793,7 @@ thead th {
     color: var(--ink);
 }
 
-:root[data-theme="dark"] .btn-secondary,
-:root[data-theme="dark"] .nav-toggle {
+:root[data-theme="dark"] .btn-secondary {
     background: rgba(20, 31, 48, 0.94);
     border-color: var(--line);
     color: var(--ink);
