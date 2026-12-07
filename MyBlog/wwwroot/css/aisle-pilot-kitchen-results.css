@@ -247,7 +247,8 @@ to { opacity: 1; }
 :root[data-theme] .aislepilot-app .aislepilot-meal-image-shell[data-meal-image-loading='true']::after { animation: none; }
 }
 :root[data-theme] .aislepilot-app .aislepilot-meal-primary-action {
-min-height: 44px;
+min-height: 48px;
+font-size: 1rem;
 background: var(--ap-refresh-surface-strong);
 color: var(--ap-refresh-text);
 border: 1px solid var(--ap-refresh-border);
@@ -256,24 +257,14 @@ box-shadow: none;
 }
 :root[data-theme] .aislepilot-app .aislepilot-meal-primary-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .25rem .6rem;
+    gap: .6rem;
 }
 .aislepilot-day-meal-panel .aislepilot-meal-image-hint-chips {
     display: none;
 }
-:root[data-theme] .aislepilot-app .aislepilot-meal-primary-action:is(.is-recipe, .is-swap) {
-    min-height: 48px;
-    font-size: 1rem;
-}
 :root[data-theme] .aislepilot-app .aislepilot-meal-primary-action.is-swap {
     background: color-mix(in srgb, var(--ap-refresh-primary) 13%, var(--ap-refresh-surface));
     border-color: var(--ap-refresh-primary);
-}
-:root[data-theme] .aislepilot-app .aislepilot-meal-primary-actions:not(.is-single-action) button:not(.is-recipe, .is-swap) {
-    background: transparent;
-    border-color: transparent;
-    width: fit-content;
-    justify-self: center;
 }
 :root[data-theme] .aislepilot-app .aislepilot-meal-primary-actions button:focus-visible {
     outline: 2px solid var(--ap-refresh-text);
@@ -284,7 +275,7 @@ grid-template-columns: minmax(0, 1fr);
 }
 :root[data-theme] .aislepilot-app .aislepilot-meal-primary-action.is-danger {
 border-color: color-mix(in srgb, #a4433d 48%, var(--ap-refresh-border));
-color: color-mix(in srgb, #a4433d 82%, var(--ap-refresh-text));
+color: var(--ap-danger-text);
 background: color-mix(in srgb, #a4433d 8%, var(--ap-refresh-surface-strong));
 }
 :root[data-theme] .aislepilot-app .aislepilot-meal-panel-image-actions {

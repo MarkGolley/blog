@@ -44,8 +44,13 @@ public sealed partial class PlaywrightE2ETests
         Assert.Equal(recipeBox.Y, swapBox.Y);
         Assert.True(recipeBox.Height >= 48 && swapBox.Height >= 48);
         Assert.True((await save.BoundingBoxAsync())!.Y >= recipeBox.Y + recipeBox.Height);
-        Assert.True((await save.BoundingBoxAsync())?.Height >= 44);
-        Assert.True((await ignore.BoundingBoxAsync())?.Height >= 44);
+        var saveBox = (await save.BoundingBoxAsync())!;
+        var ignoreBox = (await ignore.BoundingBoxAsync())!;
+        Assert.Equal(recipeBox.Width, saveBox.Width);
+        Assert.Equal(swapBox.Width, ignoreBox.Width);
+        Assert.Equal(recipeBox.Height, saveBox.Height);
+        Assert.Equal(swapBox.Height, ignoreBox.Height);
+        await Assertions.Expect(swap).ToHaveTextAsync("Swap");
 
         await recipe.ClickAsync();
         Assert.True(await activeMeal.Locator("[data-inline-details-panel]").IsVisibleAsync());

@@ -656,7 +656,7 @@ public partial class AislePilotIntegrationTests : IClassFixture<TestWebApplicati
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Contains("data-meal-primary-actions", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Matches(new Regex(@"<button[^>]*form=""meal-swap-[^""]+""[^>]*>Swap meal</button>", RegexOptions.IgnoreCase), html);
+        Assert.Matches(new Regex(@"<button[^>]*form=""meal-swap-[^""]+""[^>]*>Swap</button>", RegexOptions.IgnoreCase), html);
         Assert.Matches(new Regex(@"<button[^>]*form=""meal-save-[^""]+""[^>]*>(Save|Unsave)</button>", RegexOptions.IgnoreCase), html);
         Assert.Matches(new Regex(@"<button[^>]*form=""meal-ignore-[^""]+""[^>]*>Ignore</button>", RegexOptions.IgnoreCase), html);
         Assert.Contains("data-loading-delay-ms=\"320\"", html, StringComparison.OrdinalIgnoreCase);
@@ -703,7 +703,7 @@ public partial class AislePilotIntegrationTests : IClassFixture<TestWebApplicati
         Assert.DoesNotContain("class=\"aislepilot-more-actions-trigger\"", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("aria-haspopup=\"dialog\"", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("data-meal-primary-actions", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(">Swap meal</button>", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(">Swap</button>", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(">Save</button>", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(">Ignore</button>", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("class=\"aislepilot-meal-image-summary\"", html, StringComparison.OrdinalIgnoreCase);
@@ -865,7 +865,7 @@ public partial class AislePilotIntegrationTests : IClassFixture<TestWebApplicati
         Assert.Contains("data-inline-details-panel hidden aria-hidden=\"true\"", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("<span>View recipe</span>", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("data-meal-primary-actions", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Matches(new Regex(@"<button[^>]*form=""meal-swap-[^""]+""[^>]*>Swap meal</button>", RegexOptions.IgnoreCase), html);
+        Assert.Matches(new Regex(@"<button[^>]*form=""meal-swap-[^""]+""[^>]*>Swap</button>", RegexOptions.IgnoreCase), html);
         Assert.Matches(new Regex(@"<button[^>]*form=""meal-save-[^""]+""[^>]*>(Save|Unsave)</button>", RegexOptions.IgnoreCase), html);
         Assert.Matches(new Regex(@"<form[^>]*id=""meal-swap-[^""]+""[^>]*hidden", RegexOptions.IgnoreCase), html);
         Assert.DoesNotMatch(new Regex(@"<form[^>]*id=""meal-swap-[^""]+""[^>]*class=""[^""]*aislepilot-card-more-action-form", RegexOptions.IgnoreCase), html);
