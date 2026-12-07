@@ -48,7 +48,12 @@ public sealed partial class PlaywrightE2ETests
         await page.GotoAsync($"{_appHost!.BaseUrl}/blog");
         if (width < 680)
         {
-            await page.GetByRole(AriaRole.Button, new() { Name = "Toggle navigation" }).ClickAsync();
+            var toggle = page.GetByRole(AriaRole.Button, new() { Name = "Toggle navigation" });
+            var ink = await page.Locator("body").EvaluateAsync<string>("body => getComputedStyle(body).color");
+            var surface = await page.Locator(".nav-shell").EvaluateAsync<string>("nav => getComputedStyle(nav).backgroundColor");
+            await Assertions.Expect(toggle.Locator(".nav-toggle-bar").First).ToHaveCSSAsync("background-color", ink);
+            await Assertions.Expect(toggle).ToHaveCSSAsync("background-color", surface);
+            await toggle.ClickAsync();
         }
 
         var menu = page.Locator("#primary-nav");
