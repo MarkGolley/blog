@@ -11,7 +11,7 @@ public sealed class RecruitmentServiceTests
     public void Resolve_RejectsUnknownApplicationAndMismatchedCvOwner()
     {
         var review = Review;
-        var catalogue = new RecruitmentCatalogue([review.Application],
+        var catalogue = new RecruitmentCatalogue([review.Application], [review.Applicant],
             [review.Cv with { CandidateId = "OTHER" }], [review.Job]);
 
         Assert.Null(catalogue.Resolve("A01"));
@@ -32,7 +32,8 @@ public sealed class RecruitmentServiceTests
         var json = $$"""
             {"criteria":[
                 {"criterionId":"DEV-API","status":"explicit","quote":"{{quote}}","uncertainty":"None stated","question":"What did you own?"},
-                {"criterionId":"{{secondId}}","status":"not evidenced","quote":null,"uncertainty":"Testing is absent","question":"What tests did you write?"}
+                {"criterionId":"{{secondId}}","status":"not evidenced","quote":null,"uncertainty":"Testing is absent","question":"What tests did you write?"},
+                {"criterionId":"DEV-OPS","status":"not evidenced","quote":null,"uncertainty":"No incident details","question":"What did you diagnose?"}
             ]}
             """;
 

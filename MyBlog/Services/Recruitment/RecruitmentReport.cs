@@ -50,6 +50,9 @@ public static class RecruitmentContract
         }
         """;
 
+    public static string DisplayStrength(EvidenceResult evidence) =>
+        evidence.Strength is int strength ? $"{strength}/2" : "Unscored";
+
     public static (string Outcome, IReadOnlyList<EvidenceResult>? Evidence) Validate(string json, RecruitmentCase review)
     {
         try

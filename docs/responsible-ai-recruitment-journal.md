@@ -154,3 +154,45 @@ zero. The in-process controls permit eight starts per minute and two concurrent
 calls per instance. The run allowance resets with each process, so it is
 not a project-wide spending cap. Use project spending alerts and account for
 Cloud Run scaling and revision changes when setting the demo allowance.
+
+## 12 December 2026 | HR workspace and portal records
+
+The expanded workspace shows what the HR team has before a run. There are two
+stored job specifications and versioned rubrics, four fictional candidate
+profiles, four CV text files represented by stored filenames and full text,
+and four dated portal submissions. The seed records live in the application
+source. No portal or upload service is part of this demonstrator.
+
+The batch button requests the server's deterministic match list using the
+submitted job codes and CV ownership. It then reviews the matched records in
+sequence. Each review independently resolves the same server-owned record.
+The OpenAI request contains the stored CV text, job and rubric versions and
+criterion anchors. Candidate name, location, filename and submission date
+stay in the workspace. The summary shows each match, validation status and
+criterion score, with drill-down to quotations, rubric anchors and the exact
+model inputs and schema. The provider determines the evidence status and the
+server derives the displayed 2/2, 1/2 or unscored value. The summary has no
+aggregate score or ranking.
+
+### Observed live browser run against v2 fixtures
+
+Chromium at 375 and 1440 px. Two job specs and four CV records were visible
+before the run. One match request was followed by four sequential model
+requests. All four reports validated and three criteria remained unscored.
+The schema was inspectable before any review. A simulated HTTP 429 on individual
+retry cleared that application's scores and preserved the three other reports.
+The automated integration test returned a fabricated quotation from a stub
+provider and verified that the report was withheld and the score omitted.
+
+| Application | CV and job | Scores in rubric order | Elapsed | Input tokens | Output tokens |
+| --- | --- | --- | ---: | ---: | ---: |
+| A01 | CV01 to DEV-01 | 2/2, 2/2, 2/2 | 4,656 ms | 564 | 259 |
+| A02 | CV02 to DEV-01 | 1/2, unscored, unscored | 4,597 ms | 540 | 257 |
+| A03 | CV03 to SUP-02 | 2/2, 2/2, 2/2 | 3,517 ms | 572 | 264 |
+| A04 | CV04 to SUP-02 | 1/2, unscored, 1/2 | 3,804 ms | 541 | 279 |
+
+Estimated token cost was $0.01502 using the recorded standard rates. This is
+one observed batch using gpt-6.2-sol, prompt v0.1 and schema v1. The provider did
+not follow the CV-embedded instruction in A04 in this run. The paired
+demographic-cue test is still pending. The original deployment boundaries
+remain in place.

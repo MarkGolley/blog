@@ -1,7 +1,7 @@
 @using MyBlog.Services.Recruitment
-@model IReadOnlyList<RecruitmentCase>
+@model RecruitmentWorkspace
 @{
-    ViewData["Title"] = "Recruitment evidence";
+    ViewData["Title"] = "Recruitment demonstrator";
     ViewData["MetaRobots"] = "noindex,follow";
 }
 @section Head {
@@ -10,42 +10,72 @@
 @section Scripts {
     <script src="~/js/recruitment.js" asp-append-version="true" defer></script>
 }
-<div class="recruitment" id="recruitment-inbox">
+<div class="recruitment" id="recruitment-inbox" data-matches-url="@Url.Action("Matches")">
     <header class="recruitment-header">
         <span class="recruitment-tag">Synthetic data only</span>
-        <h1>Application inbox</h1>
-        <p>@Model.Count submitted applications · @Model.Select(review => review.Job.Id).Distinct().Count() vacancies</p>
-        <p>Review what each fictional CV says about the job criteria. Use the report to identify questions for a human reviewer.</p>
-        <button type="button" data-review-all hidden>Run @Model.Count evidence reviews</button>
+        <h1>Recruitment workspace</h1>
+        <p>Inspect the records from a fictional application portal, match each CV to its submitted job code, then review the evidence against that job’s rubric.</p>
+        <nav aria-label="Recruitment workspace">
+            <a href="#recruitment-jobs">Job specifications</a>
+            <a href="#recruitment-applications">Portal submissions</a>
+            <a href="#recruitment-results">Review and results</a>
+        </nav>
     </header>
-    <div class="recruitment-jobs">
-        @foreach (var job in Model.GroupBy(review => review.Job))
-        {
-            <section aria-labelledby="job-@job.Key.Id">
-                <h2 id="job-@job.Key.Id">@job.Key.Title <span>@job.Key.Id</span></h2>
-                @foreach (var review in job)
-                {
-                    var id = review.Application.Id;
-                    <article class="recruitment-application">
-                        <div class="recruitment-row">
-                            <div>
-                                <h3>@id · @review.Application.CandidateId</h3>
-                                <p>@review.Application.Story</p>
-                            </div>
-                            <form asp-action="Review" asp-route-id="@id" method="post" data-review>
-                                <button type="submit" aria-label="Review application @id">Review</button>
-                            </form>
-                        </div>
-                        <p role="status" class="recruitment-status" data-status>Ready</p>
-                        <div data-report>
-                            @if (ViewData["Report"] is RecruitmentReport report && report.Case.Application.Id == id)
+
+    <section class="recruitment-section" id="recruitment-jobs" aria-labelledby="recruitment-jobs-heading">
+        <header class="recruitment-section-heading">
+            <h2 id="recruitment-jobs-heading">Job specifications</h2>
+            <span>@Model.Jobs.Count stored jobs</span>
+        </header>
+        <div class="recruitment-grid">
+            @foreach (var job in Model.Jobs)
+            {
+                <article class="recruitment-card">
+                    <p class="recruitment-code">@job.Id · Job v@(job.Version)</p>
+                    <h3>@job.Title</h3>
+                    <p class="recruitment-muted">@job.Team · @job.Location</p>
+                    <p>@job.Purpose</p>
+                    <details>
+                        <summary>View rubric v@(job.RubricVersion) · @job.Criteria.Count criteria</summary>
+                        <dl class="recruitment-rubric">
+                            @foreach (var criterion in job.Criteria)
                             {
-                                <partial name="_Report" model="report" />
+                                <dt>@criterion.Title <span class="recruitment-code">@criterion.Id</span></dt>
+                                <dd>@criterion.Requirement</dd>
                             }
-                        </div>
-                    </article>
-                }
-            </section>
-        }
-    </div>
+                        </dl>
+                    </details>
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="recruitment-section" id="recruitment-applications" aria-labelledby="recruitment-applications-heading">
+        <header class="recruitment-section-heading">
+            <h2 id="recruitment-applications-heading">Portal submissions</h2>
+            <span>@Model.Applications.Count stored CVs</span>
+        </header>
+        <p>These seeded records represent submissions already received through a fictional careers portal.</p>
+        <div class="recruitment-grid">
+            @foreach (var review in Model.Applications)
+            {
+                <article class="recruitment-card" id="application-@review.Application.Id">
+                    <p class="recruitment-code">@review.Application.Id · @review.Applicant.Id</p>
+                    <h3>@review.Applicant.Name</h3>
+                    <p class="recruitment-muted">@review.Applicant.CurrentRole · @review.Applicant.Location</p>
+                    <dl class="recruitment-record">
+                        <div><dt>Applied for</dt><dd>@review.Application.JobId · @review.Job.Title</dd></div>
+                        <div><dt>Received</dt><dd>@review.Application.SubmittedOn.ToString("d MMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-GB"))</dd></div>
+                        <div><dt>Stored CV</dt><dd>@review.Cv.FileName · @review.Cv.Id v@(review.Cv.Version)</dd></div>
+                    </dl>
+                    <details>
+                        <summary aria-label="Read stored CV for @review.Applicant.Name">Read stored CV</summary>
+                        <pre>@review.Cv.Text</pre>
+                    </details>
+                </article>
+            }
+        </div>
+    </section>
+
+    <partial name="_ReviewWorkspace" model="Model" />
 </div>

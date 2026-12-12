@@ -1,0 +1,74 @@
+@using MyBlog.Services.Recruitment
+@model RecruitmentWorkspace
+<section class="recruitment-section recruitment-run" id="recruitment-results" aria-labelledby="recruitment-results-heading">
+    <header class="recruitment-section-heading">
+        <h2 id="recruitment-results-heading">Review and results</h2>
+        <button type="button" class="recruitment-primary" data-review-all hidden>Match and review all @Model.Applications.Count</button>
+    </header>
+    <p>Match by submitted job code, send the stored CV text and rubric to OpenAI, then validate the response before displaying scores.</p>
+    <ul class="recruitment-scale" aria-label="Evidence scoring scale">
+        <li><strong>2/2</strong> explicit evidence</li>
+        <li><strong>1/2</strong> partial evidence</li>
+        <li><strong>Unscored</strong> missing or uncertain evidence</li>
+    </ul>
+    <p class="recruitment-progress" role="status" data-progress>Ready to review @Model.Applications.Count applications.</p>
+    <div class="recruitment-result-list">
+        @foreach (var review in Model.Applications)
+        {
+            var id = review.Application.Id;
+            var report = Model.Report?.Case.Application.Id == id ? Model.Report : null;
+            var state = report is null ? "waiting" : report.Evidence is null ? "withheld" : "passed";
+            <article class="recruitment-result" data-application="@id">
+                <div class="recruitment-result-row">
+                    <div>
+                        <h3><a href="#application-@id">@review.Applicant.Name</a></h3>
+                        <p class="recruitment-code">@id</p>
+                    </div>
+                    <div>
+                        <p class="recruitment-result-label">CV → job</p>
+                        <p class="recruitment-match" data-match>@(report is null ? "Awaiting match" : $"{review.Cv.Id} → {review.Job.Id} · Rubric v{review.Job.RubricVersion}")</p>
+                    </div>
+                    <div>
+                        <p class="recruitment-result-label">Criterion scores</p>
+                        <ul class="recruitment-scores" data-scores hidden="@(report?.Evidence is null)">
+                            @if (report?.Evidence is not null)
+                            {
+                                @foreach (var evidence in report.Evidence)
+                                {
+                                    var criterion = review.Job.Criteria.Single(item => item.Id == evidence.CriterionId);
+                                    <li>@criterion.Title · @RecruitmentContract.DisplayStrength(evidence)</li>
+                                }
+                            }
+                        </ul>
+                        <p class="recruitment-state" data-state="@state">@(report is null ? "Ready" : report.Evidence is null ? report.Outcome : "Validated")</p>
+                    </div>
+                    <form asp-action="Review" asp-route-id="@id" asp-fragment="result-@id" method="post" data-review>
+                        <button type="submit" aria-label="Review @review.Applicant.Name">Review</button>
+                    </form>
+                </div>
+                <details class="recruitment-report" id="result-@id" data-report-details hidden="@(report is null)" open="@(report is not null)">
+                    <summary>View @id evidence report</summary>
+                    <div data-report>
+                        @if (report is not null)
+                        {
+                            <partial name="_Report" model="report" />
+                        }
+                    </div>
+                </details>
+            </article>
+        }
+    </div>
+    <details class="recruitment-reference">
+        <summary>Record structure and OpenAI response schema</summary>
+        <h3>Stored records</h3>
+        <dl class="recruitment-record">
+            <div><dt>Application</dt><dd>Application ID, candidate ID, CV ID, submitted job code, date received</dd></div>
+            <div><dt>Candidate</dt><dd>Candidate ID, synthetic name, current role, location</dd></div>
+            <div><dt>CV</dt><dd>CV ID, candidate ID, filename, version, stored text</dd></div>
+            <div><dt>Job</dt><dd>Job code, specification version, team, location, role purpose, rubric version and criterion anchors</dd></div>
+        </dl>
+        <h3>Strict OpenAI response schema v@(RecruitmentContract.SchemaVersion)</h3>
+        <p>The response supplies the criterion ID, evidence status, quote, uncertainty and question. The server derives the displayed score from the validated status. A verified quote confirms it appears in the CV. A reviewer can judge whether it supports the criterion.</p>
+        <pre>@RecruitmentContract.Schema</pre>
+    </details>
+</section>

@@ -14,7 +14,11 @@ public sealed class RecruitmentReviewService(HttpClient client, IConfiguration c
     public async Task<RecruitmentReport> RunAsync(RecruitmentCase review, CancellationToken cancellationToken)
     {
         var runId = Guid.NewGuid().ToString("N");
-        var input = JsonSerializer.Serialize(new { job = review.Job, cv = review.Cv.Text }, InputOptions);
+        var input = JsonSerializer.Serialize(new
+        {
+            job = new { review.Job.Id, review.Job.Version, review.Job.RubricVersion, review.Job.Criteria },
+            cv = review.Cv.Text
+        }, InputOptions);
         var timer = Stopwatch.StartNew();
         var model = Model;
         int? inputTokens = null;

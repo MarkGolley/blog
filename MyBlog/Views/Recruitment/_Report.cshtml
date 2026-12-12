@@ -1,10 +1,9 @@
 @using MyBlog.Services.Recruitment
 @model RecruitmentReport
-<article data-outcome="@(Model.Evidence is null ? "withheld" : "passed")">
-    <h3>Evidence report for @Model.Case.Application.Id</h3>
-    <p>@Model.Case.Job.Id v@(Model.Case.Job.Version) · CV @Model.Case.Cv.Id v@(Model.Case.Cv.Version) · Rubric v@(Model.Case.Job.RubricVersion)</p>
+<div data-outcome="@(Model.Evidence is null ? "withheld" : "passed")">
+    <p class="recruitment-code">@Model.Case.Cv.Id v@(Model.Case.Cv.Version) → @Model.Case.Job.Id v@(Model.Case.Job.Version) · Rubric v@(Model.Case.Job.RubricVersion)</p>
     <p>@Model.Model · @Model.Milliseconds ms · Prompt v@(RecruitmentContract.PromptVersion) · Schema v@(RecruitmentContract.SchemaVersion)</p>
-    <p>Validation outcome: @Model.Outcome</p>
+    <p data-validation>@Model.Outcome</p>
     @if (Model.Evidence is null)
     {
         <p>Report withheld.</p>
@@ -14,26 +13,31 @@
         @for (var i = 0; i < Model.Evidence.Count; i++)
         {
             var evidence = Model.Evidence[i];
-            <section>
-                <h4>@evidence.CriterionId · @Model.Case.Job.Criteria[i].Title</h4>
-                <p>@evidence.Status · @(evidence.Strength is int strength ? $"{strength} / 2" : "Unscored")</p>
+            var criterion = Model.Case.Job.Criteria[i];
+            <section class="recruitment-criterion">
+                <p class="recruitment-code">@evidence.CriterionId</p>
+                <h4>@criterion.Title</h4>
+                <p class="recruitment-evidence-status" data-score="@($"{criterion.Title} · {RecruitmentContract.DisplayStrength(evidence)}")">
+                    @evidence.Status · @RecruitmentContract.DisplayStrength(evidence)
+                </p>
                 @if (evidence.Quote is not null)
                 {
                     <blockquote>@evidence.Quote</blockquote>
                 }
-                <p>Uncertainty: @evidence.Uncertainty</p>
-                <p>Human clarification: @evidence.Question</p>
+                <p>@criterion.Requirement</p>
+                <p><strong>Uncertainty</strong> @evidence.Uncertainty</p>
+                <p><strong>Human clarification</strong> @evidence.Question</p>
             </section>
         }
     }
     <details>
-        <summary>Inspect prompt and validation</summary>
+        <summary>Inspect prompt, input and validation</summary>
         <p>Run @Model.RunId · Input tokens @(Model.InputTokens?.ToString() ?? "unavailable") · Output tokens @(Model.OutputTokens?.ToString() ?? "unavailable")</p>
-        <h3>Prompt</h3>
+        <h4>Prompt</h4>
         <pre>@RecruitmentContract.Prompt</pre>
-        <h3>Inputs</h3>
+        <h4>Inputs sent to OpenAI</h4>
         <pre>@Model.Input</pre>
-        <h3>Schema</h3>
+        <h4>Schema</h4>
         <pre>@RecruitmentContract.Schema</pre>
     </details>
-</article>
+</div>
