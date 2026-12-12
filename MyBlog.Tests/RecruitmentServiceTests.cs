@@ -18,6 +18,10 @@ public sealed class RecruitmentServiceTests
         Assert.Null(catalogue.Resolve("unknown"));
     }
 
+    [Fact]
+    public void Resolve_AcceptsTheLowercaseRouteGeneratedByMvc() =>
+        Assert.Equal("A01", new RecruitmentCatalogue().Resolve("a01")?.Application.Id);
+
     [Theory]
     [InlineData("DEV-TEST", "I built an ASP.NET Core API for inventory lookups", true)]
     [InlineData("DEV-TEST", "I designed an ASP.NET Core API for inventory lookups", false)]

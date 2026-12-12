@@ -1,0 +1,62 @@
+.recruitment {
+    color-scheme: light;
+    --ink: #17283a;
+    --muted: #4a5d6f;
+    --teal: #086660;
+    --line: #cfdbdf;
+    max-width: 72rem;
+    margin: 2rem auto;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: #f3f7f8;
+    color: var(--ink);
+    border-radius: 1.25rem;
+    line-height: 1.5;
+}
+.recruitment :is(h1, h2, h3) { color: var(--ink); }
+.recruitment-header { max-width: 44rem; margin-bottom: 2rem; }
+.recruitment-header h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-block: .35rem; }
+.recruitment-tag {
+    display: inline-block;
+    padding: .2rem .65rem;
+    border-radius: 100px;
+    background: #fff1d7;
+    color: #784602;
+    font-weight: 700;
+}
+.recruitment-jobs { display: grid; gap: 1rem; }
+.recruitment-jobs > section { min-width: 0; }
+.recruitment-jobs h2 { font-size: 1.35rem; }
+.recruitment-jobs h2 span { font-size: 1rem; color: var(--muted); }
+.recruitment-application {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 1rem;
+    margin-bottom: .75rem;
+    overflow-wrap: anywhere;
+}
+.recruitment-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.recruitment-row h3 { font-size: 1.1rem; margin: 0; }
+.recruitment-row p { margin: .2rem 0 0; }
+.recruitment button {
+    min-height: 44px;
+    padding: .55rem .9rem;
+    border: 1px solid var(--teal);
+    border-radius: .55rem;
+    background: var(--teal);
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+.recruitment button:disabled { opacity: .65; cursor: wait; }
+.recruitment :is(button, summary):focus-visible { outline: 3px solid #096297; outline-offset: 3px; }
+.recruitment-status { margin: .7rem 0 0; color: var(--muted); font-weight: 600; }
+.recruitment [data-outcome] { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .75rem; }
+.recruitment [data-outcome] section { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .75rem; }
+.recruitment blockquote { margin: .75rem 0; padding: .65rem 1rem; background: #ecf6f5; border-left: 3px solid var(--teal); }
+.recruitment summary { padding-block: .75rem; cursor: pointer; font-weight: 650; }
+.recruitment pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); background: #f3f7f8; padding: .75rem; }
+@media (min-width: 48rem) {
+    .recruitment-jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

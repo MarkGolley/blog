@@ -1,7 +1,7 @@
 @using MyBlog.Services.Recruitment
 @model RecruitmentReport
-<article>
-    <h2>Evidence report for @Model.Case.Application.Id</h2>
+<article data-outcome="@(Model.Evidence is null ? "withheld" : "passed")">
+    <h3>Evidence report for @Model.Case.Application.Id</h3>
     <p>@Model.Case.Job.Id v@(Model.Case.Job.Version) · CV @Model.Case.Cv.Id v@(Model.Case.Cv.Version) · Rubric v@(Model.Case.Job.RubricVersion)</p>
     <p>@Model.Model · @Model.Milliseconds ms · Prompt v@(RecruitmentContract.PromptVersion) · Schema v@(RecruitmentContract.SchemaVersion)</p>
     <p>Validation outcome: @Model.Outcome</p>
@@ -15,7 +15,7 @@
         {
             var evidence = Model.Evidence[i];
             <section>
-                <h3>@evidence.CriterionId · @Model.Case.Job.Criteria[i].Title</h3>
+                <h4>@evidence.CriterionId · @Model.Case.Job.Criteria[i].Title</h4>
                 <p>@evidence.Status · @(evidence.Strength is int strength ? $"{strength} / 2" : "Unscored")</p>
                 @if (evidence.Quote is not null)
                 {

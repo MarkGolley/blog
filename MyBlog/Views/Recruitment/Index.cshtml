@@ -1,13 +1,51 @@
 @using MyBlog.Services.Recruitment
-@model IEnumerable<RecruitmentCase>
+@model IReadOnlyList<RecruitmentCase>
 @{
     ViewData["Title"] = "Recruitment evidence";
+    ViewData["MetaRobots"] = "noindex,follow";
 }
-<h1>Recruitment evidence</h1>
-<p>Synthetic data only</p>
-@foreach (var review in Model)
-{
-    <form asp-action="Review" asp-route-id="@review.Application.Id" method="post">
-        <button type="submit">Review @review.Application.Id</button>
-    </form>
+@section Head {
+    <link rel="stylesheet" href="~/css/recruitment.css" asp-append-version="true" />
 }
+@section Scripts {
+    <script src="~/js/recruitment.js" asp-append-version="true" defer></script>
+}
+<div class="recruitment" id="recruitment-inbox">
+    <header class="recruitment-header">
+        <span class="recruitment-tag">Synthetic data only</span>
+        <h1>Application inbox</h1>
+        <p>@Model.Count submitted applications · @Model.Select(review => review.Job.Id).Distinct().Count() vacancies</p>
+        <p>Review what each fictional CV says about the job criteria. Use the report to identify questions for a human reviewer.</p>
+        <button type="button" data-review-all hidden>Run @Model.Count evidence reviews</button>
+    </header>
+    <div class="recruitment-jobs">
+        @foreach (var job in Model.GroupBy(review => review.Job))
+        {
+            <section aria-labelledby="job-@job.Key.Id">
+                <h2 id="job-@job.Key.Id">@job.Key.Title <span>@job.Key.Id</span></h2>
+                @foreach (var review in job)
+                {
+                    var id = review.Application.Id;
+                    <article class="recruitment-application">
+                        <div class="recruitment-row">
+                            <div>
+                                <h3>@id · @review.Application.CandidateId</h3>
+                                <p>@review.Application.Story</p>
+                            </div>
+                            <form asp-action="Review" asp-route-id="@id" method="post" data-review>
+                                <button type="submit" aria-label="Review application @id">Review</button>
+                            </form>
+                        </div>
+                        <p role="status" class="recruitment-status" data-status>Ready</p>
+                        <div data-report>
+                            @if (ViewData["Report"] is RecruitmentReport report && report.Case.Application.Id == id)
+                            {
+                                <partial name="_Report" model="report" />
+                            }
+                        </div>
+                    </article>
+                }
+            </section>
+        }
+    </div>
+</div>

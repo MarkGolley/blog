@@ -19,8 +19,6 @@ public sealed class RecruitmentRunLimits : IDisposable
             ?? (environment.IsDevelopment() ? 24 : 0), 0, 100);
     }
 
-    public (int Remaining, bool Enabled) Capacity => (Math.Max(0, Volatile.Read(ref remaining)), Volatile.Read(ref remaining) > 0);
-
     public RunPermit Acquire()
     {
         var slot = concurrency.AttemptAcquire();

@@ -22,6 +22,18 @@
     <div class="case-template-grid">
         <partial name="_CaseStudyTemplate" model='new CaseStudyTemplateViewModel
         {
+            Title = "Responsible AI recruitment demonstrator",
+            Status = "Working build",
+            OneLiner = "Review four fictional applications against versioned job criteria.",
+            WhyItMatters = "Reviewers can trace each evidence claim to an exact CV quotation and see where evidence is missing.",
+            TechnicalScope = new[] { "Server-owned synthetic records", "Structured Outputs with independent validation", "Versioned prompts and rubric inspection" },
+            WhatItShows = "How a human reviewer can inspect AI-generated evidence and ask follow-up questions.",
+            CtaText = "Open recruitment demonstrator",
+            CtaController = "Recruitment",
+            CtaAction = "Index"
+        }' />
+        <partial name="_CaseStudyTemplate" model='new CaseStudyTemplateViewModel
+        {
             Title = "WordGarden (Vocabulary + Memory)",
             Status = "Working build",
             OneLiner = "Grow a personal vocabulary with short reviews and a word-and-meaning matching game.",

@@ -9,7 +9,7 @@ public sealed class RecruitmentController(RecruitmentCatalogue catalogue, Recrui
     RecruitmentRunLimits limits) : Controller
 {
     [HttpGet("")]
-    public IActionResult Index() => View(catalogue.Applications.Select(application => catalogue.Resolve(application.Id)));
+    public IActionResult Index() => View(Inbox());
 
     [HttpPost("{id}/review")]
     [ValidateAntiForgeryToken]
@@ -24,6 +24,16 @@ public sealed class RecruitmentController(RecruitmentCatalogue catalogue, Recrui
         if (!permit.Accepted)
             return StatusCode(StatusCodes.Status429TooManyRequests, "Review capacity is currently unavailable.");
 
-        return PartialView("_Report", await reviews.RunAsync(review, cancellationToken));
+        var report = await reviews.RunAsync(review, cancellationToken);
+        if (Request.Headers["X-Recruitment-Partial"] == "1")
+            return PartialView("_Report", report);
+
+        ViewData["Report"] = report;
+        return View("Index", Inbox());
     }
+
+    private RecruitmentCase[] Inbox() => catalogue.Applications
+        .Select(application => catalogue.Resolve(application.Id))
+        .OfType<RecruitmentCase>().ToArray();
+
 }

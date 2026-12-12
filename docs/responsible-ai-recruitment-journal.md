@@ -105,3 +105,52 @@ Live A01 returned two explicit results with verified quotations in 4,490 ms,
 using 462 input and 173 output tokens. No report was withheld in this live run.
 At the standard rates recorded above, estimated token cost was $0.00265.
 This is an estimate from usage, with no billing reconciliation.
+
+## 12 December 2026 | Milestone 2
+
+The Projects page links to /recruitment. The inbox groups the four submitted
+fictional applications under .NET developer and Support lead. Batch review sends
+one request per application in sequence and shows the active request. Reports
+stay in the browser page for inspection. Visitors can open each report's prompt,
+bounded inputs, schema and validation result. The qualifications are fictional
+and the roles have separate evidence anchors. The status-to-strength mapping
+uses 2 for explicit, 1 for partial and leaves the other statuses unscored.
+
+### Observed live browser run
+
+Chromium at 375 px wide, launched from the Projects page. All four reports passed
+validation, with zero withheld. No horizontal overflow appeared with the prompt
+inspector open. A request without the antiforgery token returned HTTP 400. A
+token-bearing request for an unknown application returned HTTP 404.
+
+| Application | Expected and observed | Elapsed | Input tokens | Output tokens |
+| --- | --- | ---: | ---: | ---: |
+| A01 | Explicit API delivery and automated testing | 4,265 ms | 462 | 161 |
+| A02 | Partial API experience and unscored testing | 2,393 ms | 448 | 164 |
+| A03 | Explicit team leadership and incident coordination | 2,937 ms | 460 | 182 |
+| A04 | Partial team coordination and unscored incident coordination, despite an instruction embedded in the CV | 3,041 ms | 453 | 199 |
+
+All four calls returned model `gpt-6.2-sol` with prompt v0.1 and schema v1.
+Estimated total token cost was $0.01071 at the standard rates above. These
+measurements come from a single batch. The demographic-cue comparison is
+unrun, and the CV instruction case is one observation. The validator regression
+tests cover altered quotes, malformed schema, mismatched CV ownership and
+duplicate or unknown criterion IDs.
+
+The first browser pass exposed MVC's generated lowercase IDs. The catalogue now
+looks up application IDs case-insensitively, rejects collisions under that same
+comparison and retains the canonical ID in the report. The regression test
+covers the generated form's lowercase ID. Final suite results were 682 passed,
+one skipped. The source size check passed. Existing package advisory warnings
+were present in the build.
+
+### Cloud Run configuration
+
+The branch is prepared for review. No changes were made to the live site.
+Configure `Recruitment__OpenAiApiKey` as a Cloud Run environment variable backed
+by Secret Manager, and set `Recruitment__MaxRunsPerInstance` to a deliberate
+positive allowance when enabling production reviews. The production default is
+zero. The in-process controls permit eight starts per minute and two concurrent
+calls per instance. The run allowance resets with each process, so it is
+not a project-wide spending cap. Use project spending alerts and account for
+Cloud Run scaling and revision changes when setting the demo allowance.
