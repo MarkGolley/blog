@@ -1,3 +1,4 @@
+using MyBlog.Services.Recruitment;
 using MyBlog.Startup;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +24,10 @@ builder.AddMyBlogObservability(appVersion, appMode);
 
 // Services
 builder.AddMyBlogApplicationServices(secureCookiePolicy);
+
+builder.Services.AddSingleton(_ => new RecruitmentCatalogue());
+builder.Services.AddSingleton<RecruitmentRunLimits>();
+builder.Services.AddHttpClient<RecruitmentReviewService>(client => client.Timeout = TimeSpan.FromSeconds(45));
 
 var app = builder.Build();
 app.ConfigureMyBlogPipeline(appMode, appVersion);

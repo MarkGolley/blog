@@ -1,0 +1,13 @@
+@using MyBlog.Services.Recruitment
+@model IEnumerable<RecruitmentCase>
+@{
+    ViewData["Title"] = "Recruitment evidence";
+}
+<h1>Recruitment evidence</h1>
+<p>Synthetic data only</p>
+@foreach (var review in Model)
+{
+    <form asp-action="Review" asp-route-id="@review.Application.Id" method="post">
+        <button type="submit">Review @review.Application.Id</button>
+    </form>
+}
