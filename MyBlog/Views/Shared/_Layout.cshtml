@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 @using MyBlog.Services
 @inject IDailyCodingCapsuleProvider DailyCodingCapsuleService
 <html lang="en">
@@ -279,6 +279,7 @@
         <nav id="primary-nav" class="nav-links" aria-label="Primary" data-nav-menu>
             <a class="nav-link @(IsActive("Home") ? "is-active" : string.Empty)" aria-current="@(IsActive("Home") ? "page" : "false")" asp-controller="Home" asp-action="Index">Home</a>
             <a class="nav-link @(IsController("Projects") ? "is-active" : string.Empty)" aria-current="@(IsController("Projects") ? "page" : "false")" asp-controller="Projects" asp-action="Index">Projects</a>
+            <a class="nav-link @(IsController("Recruitment") ? "is-active" : string.Empty)" aria-current="@(IsController("Recruitment") ? "page" : "false")" asp-controller="Recruitment" asp-action="Index">Recruitment</a>
             <a class="nav-link @(IsController("Blog") ? "is-active" : string.Empty)" aria-current="@(IsController("Blog") ? "page" : "false")" asp-controller="Blog" asp-action="Index">Articles</a>
             <a class="nav-link @(IsActive("About") ? "is-active" : string.Empty)" aria-current="@(IsActive("About") ? "page" : "false")" asp-controller="About" asp-action="Index">About</a>
             <a class="nav-link @(IsActive("Contact") ? "is-active" : string.Empty)" aria-current="@(IsActive("Contact") ? "page" : "false")" asp-controller="Contact" asp-action="Index">Contact</a>

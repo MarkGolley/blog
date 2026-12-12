@@ -13,6 +13,20 @@ public sealed class RecruitmentIntegrationTests(TestWebApplicationFactory factor
     : IClassFixture<TestWebApplicationFactory>
 {
     [Fact]
+    public async Task PrimaryNavigation_OpensTheRecruitmentWorkspace()
+    {
+        using var client = factory.CreateClient();
+        var home = await client.GetStringAsync("/");
+        var link = Regex.Match(home, """<a\b[^>]*href="(?<path>/recruitment)"[^>]*>Recruitment</a>""");
+        Assert.True(link.Success);
+
+        var workspace = await client.GetStringAsync(link.Groups["path"].Value);
+        Assert.Contains("Recruitment workspace", workspace);
+        Assert.Contains("Job specifications", workspace);
+        Assert.Contains("Portal submissions", workspace);
+    }
+
+    [Fact]
     public async Task MatchCatalogue_UsesStoredLinksForAllFourSubmissions()
     {
         using var client = factory.CreateClient();

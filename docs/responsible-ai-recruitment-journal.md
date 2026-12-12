@@ -196,3 +196,11 @@ one observed batch using gpt-6.2-sol, prompt v0.1 and schema v1. The provider di
 not follow the CV-embedded instruction in A04 in this run. The paired
 demographic-cue test is still pending. The original deployment boundaries
 remain in place.
+
+### Site navigation
+
+The primary site menu now links directly to the Recruitment workspace. Real
+browser navigation from the home page was verified at 375, 850, 1,024 and
+1,440 px, including the two job specs and four portal records. The older Rider
+checkout had staged changes that restored the previous inbox. Those changes
+were preserved and the navigation update was made in a separate branch.
